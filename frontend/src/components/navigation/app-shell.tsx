@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Activity, BookOpen, ChartNoAxesCombined, ClipboardList, GraduationCap, LayoutDashboard, LogOut, Menu, MessageCircle, ShieldCheck, Users, X, CircleHelp } from 'lucide-react';
+import { Activity, BookOpen, ChartNoAxesCombined, ClipboardList, GraduationCap, Image, LayoutDashboard, LogOut, Menu, MessageCircle, ShieldCheck, Users, X, CircleHelp } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { useLogoutMutation } from '@/store/api';
@@ -15,6 +15,7 @@ const sections: Record<Role, Array<{ href: string; title: string; icon: typeof L
   STUDENT: [
     { href: '/student/dashboard', title: 'Overview', icon: LayoutDashboard, group: 'LEARN' },
     { href: '/student/ai-chat', title: 'AI Chat', icon: MessageCircle },
+    { href: '/ai-studio', title: 'Learning media', icon: Image },
     { href: '/student/courses', title: 'My courses', icon: BookOpen },
     { href: '/student/learning-path', title: 'Study plan', icon: Activity },
     { href: '/student/analytics', title: 'Progress', icon: ChartNoAxesCombined },
@@ -23,6 +24,7 @@ const sections: Record<Role, Array<{ href: string; title: string; icon: typeof L
   TEACHER: [
     { href: '/teacher/dashboard', title: 'Overview', icon: LayoutDashboard, group: 'TEACH' },
     { href: '/teacher/courses', title: 'Courses', icon: BookOpen },
+    { href: '/ai-studio', title: 'Learning media', icon: Image },
     { href: '/teacher/question-bank', title: 'Question bank', icon: ClipboardList },
     { href: '/teacher/analytics', title: 'Class progress', icon: ChartNoAxesCombined },
     { href: '/teacher/study-rooms', title: 'Study rooms', icon: Users },

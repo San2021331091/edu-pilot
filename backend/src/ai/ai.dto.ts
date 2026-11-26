@@ -41,3 +41,9 @@ export class TeachBackDto {
   @IsUUID() lessonId!: string;
   @IsString() @MinLength(20) @MaxLength(1800) explanation!: string;
 }
+
+export class LearningMediaDto {
+  @IsUUID() lessonId!: string;
+  @IsIn(['IMAGE', 'VIDEO']) type!: 'IMAGE' | 'VIDEO';
+  @IsIn(['CONCEPT_DIAGRAM', 'WORKED_EXAMPLE', 'REAL_WORLD_APPLICATION']) purpose!: 'CONCEPT_DIAGRAM' | 'WORKED_EXAMPLE' | 'REAL_WORLD_APPLICATION';
+}

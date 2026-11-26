@@ -1,10 +1,10 @@
 # EduPilot
 
-EduPilot is an adaptive learning platform built around a real student workflow: enroll in a course, take a quiz, save topic mastery, generate an explainable study plan, and collaborate in a versioned study room.
+EduPilot is a cross-subject adaptive education platform for foundational through advanced learning. Students enroll in courses, build understanding from lessons, track topic mastery, get explainable study plans, and collaborate in versioned study rooms. Teachers can author courses for their subject and level or use AI to draft new course material.
 
 ## Hackathon use case
 
-A learner preparing for a foundational math assessment has only 30 minutes to study and is unsure where to begin. A short diagnostic shows uneven understanding: fractions at 35%, linear equations at 82%, and proportional reasoning at 48%. EduPilot uses those saved results to prioritize a weak prerequisite, fit a feasible set of activities into the learner's time, and explain why each activity was selected. The learner can then practice a practical application of ratios by comparing grocery unit prices, while a teacher can review course progress and help in a live study room.
+The hackathon demo follows a learner preparing for a foundational math assessment who has only 30 minutes to study. A short diagnostic shows uneven understanding: fractions at 35%, linear equations at 82%, and proportional reasoning at 48%. EduPilot uses those saved results to prioritize a weak prerequisite, fit a feasible set of activities into the learner's time, and explain why each activity was selected. This math course is a concrete demo scenario, not a subject restriction: teachers can author courses across subjects, and AI course generation supports beginner, intermediate, and advanced levels. The learner can practice a practical application of ratios while a teacher reviews progress and helps in a live study room.
 
 This scenario connects the product's two competition challenges to a student need: the deterministic planner makes and explains a constrained learning decision (A02), and the versioned study room synchronizes shared work between classmates without losing newer updates (A01). The mastery values shown on the public page are seeded demo evidence, not population statistics. Quiz submissions create and update the learner's persisted mastery evidence.
 
@@ -39,6 +39,7 @@ The seed command creates demo users at `student@edupilot.demo`, `teacher@edupilo
 - **Admin:** inspect users and platform audit activity through protected admin endpoints.
 - **Study rooms:** shared updates carry a monotonically increasing version, are checked against the submitted expected version, and are stored in PostgreSQL before they are broadcast. Text chat is persisted and delivered live to room members. Audio and video use browser WebRTC peer-to-peer media; authenticated Socket.IO relays only call invitations and SDP/ICE signaling. Calls use STUN for direct connectivity and require a secure context (localhost or HTTPS) plus microphone/camera permission. A TURN relay may be needed on restrictive networks.
 - **AI:** OpenRouter is backend-only. The default model is DeepSeek V4 Flash Latest (`~deepseek/deepseek-v4-flash-latest`); set `OPENROUTER_MODEL` to another model ID if desired. Teachers can generate course outlines and lessons, then generate question banks from published lessons. DeepSeek output is schema-validated, quiz questions require teacher approval, and each attempt draws a random subset from the approved AI pool. The student AI Chat is conversational and can use published material from an enrolled course. Topic explanations use Freemodel's `claude opus 4.6` model when `FREEMODEL_API_KEY` is configured. Chat transcripts stay in the browser session; only AI usage metadata is saved. Planner decisions remain deterministic.
+- **Learning media:** students and teachers can generate one lesson-bound image or a short silent teaching clip through Magic Hour. The backend builds prompts only from published EduPilot lesson content, verifies course access, keeps the Magic Hour key server-side, limits generation rate, and stores project ownership/status. Generation spends Magic Hour account credits; the UI shows the charge or estimate returned by the provider.
 
 ## Hackathon demo walkthrough
 
@@ -58,7 +59,7 @@ The planner scores topics using mastery deficit, recent accuracy, prerequisite r
 
 ## Environment
 
-See `.env.example`. `DB_URL` is the required database connection. Add a private `OPENROUTER_API_KEY` to enable DeepSeek course generation, question drafting, and chat; add `FREEMODEL_API_KEY` for topic explanations. Do not commit `.env` or real credentials. Set `FRONTEND_ORIGIN` to the deployed frontend origin before deployment. Use HTTPS, secure cookies, a strong JWT secret, and production database migrations in hosted environments.
+See `.env.example`. `DB_URL` is the required database connection. Add a private `OPENROUTER_API_KEY` to enable DeepSeek course generation, question drafting, and chat; add `FREEMODEL_API_KEY` for topic explanations; add `MAGICHOUR_AI_API_KEY` for lesson-bound image and video generation. Do not commit `.env` or real credentials. Set `FRONTEND_ORIGIN` to the deployed frontend origin before deployment. Use HTTPS, secure cookies, a strong JWT secret, and production database migrations in hosted environments.
 
 ## Current implementation scope
 

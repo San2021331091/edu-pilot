@@ -3,7 +3,7 @@ import './globals.css';
 import { Providers } from '@/store/providers';
 
 export const metadata: Metadata = {
-  title: 'EduPilot · Adaptive math support',
+  title: 'EduPilot · Adaptive learning across subjects',
   description: 'Diagnose math gaps and turn a learner’s available study time into an explainable, prerequisite-aware plan.',
 };
 

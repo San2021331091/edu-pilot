@@ -53,6 +53,17 @@ enum PlanItemStatus {
   DEFERRED
 }
 
+enum LearningMediaType {
+  IMAGE
+  VIDEO
+}
+
+enum LearningMediaPurpose {
+  CONCEPT_DIAGRAM
+  WORKED_EXAMPLE
+  REAL_WORLD_APPLICATION
+}
+
 model User {
   id             String           @id @default(uuid())
   name           String
@@ -76,6 +87,7 @@ model User {
   refreshSessions RefreshSession[]
   auditLogs      AuditLog[]
   aiUsage        AiUsage[]
+  learningMediaProjects LearningMediaProject[]
 }
 
 model StudentProfile {
@@ -158,6 +170,26 @@ model Lesson {
   updatedAt       DateTime      @updatedAt
   topic           Topic         @relation(fields: [topicId], references: [id], onDelete: Cascade)
   planItems       StudyPlanItem[]
+  learningMediaProjects LearningMediaProject[]
+}
+
+model LearningMediaProject {
+  id                String              @id @default(uuid())
+  userId            String
+  lessonId          String
+  providerProjectId String?             @unique
+  type              LearningMediaType
+  purpose           LearningMediaPurpose
+  prompt            String              @db.Text
+  status            String              @default("submitting")
+  creditsCharged    Int?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson            Lesson              @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([lessonId, createdAt])
 }
 
 model Question {

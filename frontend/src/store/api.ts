@@ -1,6 +1,6 @@
 import { createApi, fetchBaseQuery, FetchArgs, FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
 import { clearSession, setSession } from './auth-slice';
-import { AuthSession, Course, CourseDetail, PageResult, Quiz, RoomMessage, StudyPlan, StudyRoom, User } from '@/types';
+import { AuthSession, Course, CourseDetail, LearningMedia, LearningMediaPurpose, LearningMediaType, PageResult, Quiz, RoomMessage, StudyPlan, StudyRoom, User } from '@/types';
 
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api/v1',
@@ -30,7 +30,7 @@ const baseQueryWithReauth: typeof rawBaseQuery = async (args, api, extraOptions)
 };
 
 export const api = createApi({
-  reducerPath: 'api', baseQuery: baseQueryWithReauth, tagTypes: ['Auth', 'Course', 'Quiz', 'Analytics', 'Plan', 'Room', 'Admin'],
+  reducerPath: 'api', baseQuery: baseQueryWithReauth, tagTypes: ['Auth', 'Course', 'Quiz', 'Analytics', 'Plan', 'Room', 'Admin', 'LearningMedia'],
   endpoints: (build) => ({
     register: build.mutation<AuthSession, { name: string; email: string; password: string }>({ query: (body) => ({ url: 'auth/register', method: 'POST', body }) }),
     login: build.mutation<AuthSession, { email: string; password: string }>({ query: (body) => ({ url: 'auth/login', method: 'POST', body }) }),
@@ -85,6 +85,9 @@ export const api = createApi({
     tutorChat: build.mutation<{ reply: string; source: 'openrouter' | 'course_material' | 'unavailable'; label: string }, { message: string; courseId?: string; lessonId?: string; history?: Array<{ role: 'user' | 'assistant'; content: string }> }>({ query: (body) => ({ url: 'ai/chat', method: 'POST', body }) }),
     quizAnswerExplanations: build.mutation<{ label: string; source: 'openrouter' | 'course_material'; explanations: Array<{ questionId: string; explanation: string }> }, { attemptId: string }>({ query: (body) => ({ url: 'ai/quiz-answer-explanations', method: 'POST', body }) }),
     teachBack: build.mutation<{ score: number; strength: string; gaps: string[]; nextStep: string; practiceQuestion: string; label: string; source: 'openrouter' | 'course_material' }, { lessonId: string; explanation: string }>({ query: (body) => ({ url: 'ai/teach-back', method: 'POST', body }) }),
+    createLearningMedia: build.mutation<LearningMedia, { lessonId: string; type: LearningMediaType; purpose: LearningMediaPurpose }>({ query: (body) => ({ url: 'ai/learning-media', method: 'POST', body }), invalidatesTags: ['LearningMedia'] }),
+    learningMedia: build.query<LearningMedia[], void>({ query: () => 'ai/learning-media', providesTags: ['LearningMedia'] }),
+    learningMediaProject: build.query<LearningMedia, string>({ query: (id) => `ai/learning-media/${id}` }),
     questionDrafts: build.mutation<unknown, { lessonId: string; count: number; difficulty: string }>({ query: (body) => ({ url: 'ai/question-drafts', method: 'POST', body }), invalidatesTags: ['Course'] }),
     adminUsers: build.query<PageResult<User & { createdAt: string }>, { page?: number; limit?: number; q?: string; role?: string }>({ query: (params) => ({ url: 'admin/users', params }), providesTags: ['Admin'] }),
     changeUserRole: build.mutation<User, { id: string; role: User['role'] }>({ query: ({ id, role }) => ({ url: `admin/users/${id}/role`, method: 'PATCH', body: { role } }), invalidatesTags: ['Admin'] }),
@@ -96,6 +99,6 @@ export const {
   useRegisterMutation, useLoginMutation, useRefreshMutation, useLogoutMutation, useMeQuery,
   useCoursesQuery, useCourseQuery, useLessonQuery, useEnrollMutation, useCreateCourseMutation, useUpdateCourseMutation, useArchiveCourseMutation, useGenerateCourseMutation, useCreateTopicMutation, useUpdateTopicMutation, useDeleteTopicMutation, useCreateLessonMutation, useUpdateLessonMutation, useArchiveLessonMutation, useCreateQuestionMutation, useQuestionsQuery, useUpdateQuestionMutation, useArchiveQuestionMutation, useApproveQuestionMutation, useCreateQuizMutation, useUpdateQuizMutation, useArchiveQuizMutation, useRestoreQuizMutation, usePublishQuizMutation,
   useQuizQuery, useStartAttemptMutation, useSubmitAttemptMutation, useResultQuery, useAnalyticsQuery, useMasteryQuery, useGeneratePlanMutation, useCurrentPlanQuery, useUpdatePlanItemMutation, useUpdatePreferencesMutation, useCourseAnalyticsQuery,
-  useRoomsQuery, useRoomQuery, useRoomMessagesQuery, useCreateRoomMutation, useUpdateRoomMutation, useDeleteRoomMutation, useJoinRoomMutation, useLeaveRoomMutation, useRoomEventsQuery, useExplanationMutation, useTutorChatMutation, useQuizAnswerExplanationsMutation, useTeachBackMutation, useQuestionDraftsMutation,
+  useRoomsQuery, useRoomQuery, useRoomMessagesQuery, useCreateRoomMutation, useUpdateRoomMutation, useDeleteRoomMutation, useJoinRoomMutation, useLeaveRoomMutation, useRoomEventsQuery, useExplanationMutation, useTutorChatMutation, useQuizAnswerExplanationsMutation, useTeachBackMutation, useCreateLearningMediaMutation, useLearningMediaQuery, useLearningMediaProjectQuery, useQuestionDraftsMutation,
   useAdminUsersQuery, useChangeUserRoleMutation, useAuditLogsQuery,
 } = api;
