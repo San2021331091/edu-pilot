@@ -1,70 +1,291 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowDown, ArrowRight, BookOpenCheck, Check, Clock3, GraduationCap, Users } from 'lucide-react';
-import { LoadingState } from '@/components/ui';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Atom,
+  BookOpen,
+  BookOpenCheck,
+  BrainCircuit,
+  Calculator,
+  ChartNoAxesCombined,
+  Check,
+  Clock3,
+  Code2,
+  GraduationCap,
+  Languages,
+  Lightbulb,
+  Menu,
+  MessageCircle,
+  Search,
+  Sparkles,
+  Target,
+  Trophy,
+  Users,
+  X,
+} from 'lucide-react';
+import { Button, Card, LoadingState } from '@/components/ui';
+import { usePublicCoursesQuery } from '@/store/api';
 import { useAppSelector } from '@/store/hooks';
 import { homeForRole } from '@/lib/utils';
+import { PublicCourse } from '@/types';
 
-const demoMastery = [
-  { topic: 'Fractions', score: 35 },
-  { topic: 'Linear equations', score: 82 },
-  { topic: 'Proportional reasoning', score: 48 },
+const navigation = [
+  { label: 'Home', href: '#top' },
+  { label: 'Courses', href: '#courses' },
+  { label: 'How it works', href: '#how-it-works' },
+  { label: 'For teachers', href: '#for-teachers' },
 ];
+
+const features = [
+  { icon: BrainCircuit, title: 'AI learning path', description: 'A personal next step, shaped around your progress.' },
+  { icon: BookOpenCheck, title: 'Smart quizzes', description: 'Check what you know and spot what to practice.' },
+  { icon: Users, title: 'Live study rooms', description: 'Learn together with classmates and teachers.' },
+  { icon: ChartNoAxesCombined, title: 'Clear progress', description: 'See strengths grow and keep goals in view.' },
+  { icon: GraduationCap, title: 'Expert teachers', description: 'Explore thoughtful courses across subjects.' },
+];
+
+const subjectThemes = [
+  { key: 'math', label: 'Mathematics', icon: Calculator, words: /math|algebra|calculus|geometry|statistics|arithmetic|fraction/ },
+  { key: 'science', label: 'Science', icon: Atom, words: /science|physics|biology|chemistry|nature|laboratory/ },
+  { key: 'technology', label: 'Technology', icon: Code2, words: /programming|coding|computer|technology|software|engineering|artificial intelligence|\bai\b/ },
+  { key: 'language', label: 'Language', icon: Languages, words: /english|language|writing|literature|grammar|communication/ },
+  { key: 'general', label: 'Learning', icon: BookOpen, words: /./ },
+] as const;
+
+function themeForCourse(course: PublicCourse) {
+  const text = `${course.title} ${course.description}`.toLowerCase();
+  return subjectThemes.find((theme) => theme.words.test(text)) ?? subjectThemes[subjectThemes.length - 1];
+}
+
+function courseImageUrl(course: PublicCourse) {
+  const apiBase = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api/v1').replace(/\/$/, '');
+  const version = encodeURIComponent(String(Date.parse(course.updatedAt) || course.updatedAt));
+  return `${apiBase}/public/courses/${encodeURIComponent(course.id)}/image?v=${version}`;
+}
+
+function CourseArtwork({ course }: { course: PublicCourse }) {
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const theme = themeForCourse(course);
+  const Icon = theme.icon;
+
+  return <div className="landing-course-art" data-theme={theme.key}>
+    {!failed && <img
+      src={courseImageUrl(course)}
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      decoding="async"
+      onLoad={() => setLoaded(true)}
+      onError={() => setFailed(true)}
+      className={`landing-course-image${loaded ? ' is-loaded' : ''}`}
+    />}
+    <div className={`landing-course-placeholder${loaded ? ' is-hidden' : ''}`} aria-hidden="true">
+      <span className="landing-course-placeholder-icon"><Icon size={35} strokeWidth={1.5} /></span>
+      <span>{failed ? 'Course preview' : 'Preparing course artwork'}</span>
+    </div>
+    <span className="landing-course-art-label"><Sparkles size={12} /> {loaded ? 'AI artwork' : theme.label}</span>
+  </div>;
+}
+
+function CourseCard({ course }: { course: PublicCourse }) {
+  return <Card as="article" className="landing-course-card">
+    <CourseArtwork course={course} />
+    <div className="landing-course-content">
+      <div className="landing-course-kicker"><span>FEATURED COURSE</span><span className="landing-rating"><Sparkles size={12} /> Learn at your pace</span></div>
+      <h3>{course.title}</h3>
+      <p>{course.description}</p>
+      <div className="landing-course-meta">
+        <span><BookOpen size={14} /> {course._count.topics} {course._count.topics === 1 ? 'topic' : 'topics'}</span>
+        <span><Users size={14} /> {course._count.enrollments} learners</span>
+      </div>
+      <Link className="landing-course-link" href="/login">Explore course <ArrowUpRight size={15} /></Link>
+    </div>
+  </Card>;
+}
+
+function CourseSkeleton() {
+  return <Card className="landing-course-card landing-course-skeleton" aria-hidden="true">
+    <div className="landing-course-skeleton-art" />
+    <div className="landing-course-skeleton-copy"><span /><span /><span /></div>
+  </Card>;
+}
 
 export default function HomePage() {
   const router = useRouter();
   const { status, user } = useAppSelector((state) => state.auth);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const coursesQuery = usePublicCoursesQuery();
 
   useEffect(() => {
     if (user) router.replace(homeForRole(user.role));
   }, [user, router]);
 
+  const courses = useMemo(() => {
+    const allCourses = coursesQuery.data ?? [];
+    const query = searchTerm.trim().toLowerCase();
+    const matching = query
+      ? allCourses.filter((course) => `${course.title} ${course.description}`.toLowerCase().includes(query))
+      : allCourses;
+    return matching.slice(0, 5);
+  }, [coursesQuery.data, searchTerm]);
+
   if (status === 'unknown' || user) {
-    return <main className="content" style={{ maxWidth: 680, paddingTop: '18vh' }}><LoadingState label="Opening your learning space" /></main>;
+    return <main className="content landing-auth-loading"><LoadingState label="Opening your learning space" /></main>;
   }
 
-  return <main className="usecase-page">
-    <header className="usecase-nav">
-      <Link href="/" className="brand"><span className="brand-mark"><GraduationCap size={19} /></span><span>EduPilot</span></Link>
-      <Link className="btn btn-secondary" href="/login">Sign in <ArrowRight size={14} /></Link>
+  return <main className="landing-page" id="top">
+    <header className="landing-header">
+      <div className="landing-header-inner">
+        <Link href="#top" className="landing-brand" aria-label="EduPilot home">
+          <span className="landing-brand-mark"><GraduationCap size={22} strokeWidth={2.1} /></span>
+          <span>Edu<span>Pilot</span></span>
+        </Link>
+
+        <nav className={`landing-nav${menuOpen ? ' is-open' : ''}`} aria-label="Main navigation">
+          {navigation.map((item) => <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</a>)}
+          <a className="landing-mobile-signup" href="/register">Create account <ArrowRight size={15} /></a>
+        </nav>
+
+        <form className="landing-search" onSubmit={(event) => { event.preventDefault(); document.getElementById('courses')?.scrollIntoView({ behavior: 'smooth' }); }} role="search">
+          <Search size={16} aria-hidden="true" />
+          <input aria-label="Search courses" placeholder="Search courses..." value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} />
+        </form>
+
+        <div className="landing-header-actions">
+          <Link className="landing-signin" href="/login">Sign in</Link>
+          <Link className="landing-button landing-button-small" href="/register">Sign up <ArrowRight size={14} /></Link>
+        </div>
+        <button className="landing-menu-button" type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
+          {menuOpen ? <X size={21} /> : <Menu size={21} />}
+        </button>
+      </div>
     </header>
 
-    <section className="usecase-hero">
-      <div className="usecase-copy">
-        <span className="badge"><BookOpenCheck size={13} /> Adaptive learning across subjects</span>
-        <h1>A clear next step for every learner, from foundations to advanced study.</h1>
-        <p>From science and humanities to mathematics and technology, EduPilot turns lesson content, learning evidence, and available study time into a focused plan—from foundational skills to advanced coursework.</p>
-        <div className="usecase-actions">
-          <Link className="btn btn-primary" href="/login">Explore the demo <ArrowRight size={15} /></Link>
-          <a className="btn btn-quiet" href="#scenario">See the use case <ArrowDown size={14} /></a>
+    <section className="landing-hero">
+      <div className="landing-hero-inner">
+        <div className="landing-hero-copy">
+          <span className="landing-pill"><Sparkles size={14} fill="currentColor" /> AI-powered learning platform</span>
+          <h1>Learn smarter,<br /><span>achieve bigger.</span></h1>
+          <p>Find your next step, focus on what matters, and make every study session count. EduPilot shapes a learning plan around you.</p>
+          <div className="landing-hero-actions">
+            <Link className="landing-button" href="/register">Start learning <ArrowRight size={17} /></Link>
+            <a className="landing-button landing-button-outline" href="#how-it-works"><span className="landing-play"><ArrowRight size={13} /></span> See how it works</a>
+          </div>
+          <div className="landing-hero-note"><span className="landing-avatars" aria-hidden="true"><i><GraduationCap size={14} /></i><i><BookOpen size={14} /></i><i><BrainCircuit size={14} /></i></span><span>Study at your pace. Grow with every step.</span></div>
         </div>
-        <div className="usecase-audience"><Users size={15} /> For learners at every level and teachers building courses across subjects</div>
-      </div>
 
-      <aside className="usecase-preview" aria-label="Seeded demo learner mastery example">
-        <div className="usecase-preview-head"><div><div className="eyebrow">SAMPLE COURSE · MATH FOUNDATIONS</div><h2>Starting point check</h2></div><span className="usecase-clock"><Clock3 size={13} /> 30 min available</span></div>
-        <p className="section-caption">The seeded math course is one example; teachers can create courses for other subjects and levels.</p>
-        <div className="usecase-mastery-list">{demoMastery.map((item) => <div className="usecase-mastery-row" key={item.topic}>
-          <div className="usecase-mastery-label"><span>{item.topic}</span><strong className={item.score < 70 ? 'needs-practice' : 'on-track'}>{item.score}%</strong></div>
-          <div className="usecase-track"><span className={item.score < 70 ? 'needs-practice' : 'on-track'} style={{ width: `${item.score}%` }} /></div>
-        </div>)}</div>
-        <div className="usecase-next-step"><span className="usecase-check"><Check size={14} /></span><div><strong>Start with fractions</strong><p>It is the weakest measured topic and a prerequisite for proportional reasoning.</p></div></div>
-        <div className="usecase-preview-note">The planner uses quiz evidence, prerequisites, and the learner’s time budget to explain its recommendation.</div>
-      </aside>
-    </section>
-
-    <section className="usecase-scenario" id="scenario">
-      <div className="usecase-section-heading"><span className="eyebrow">THE HACKATHON USE CASE</span><h2>From “I don’t know where to start” to a focused study session</h2><p>The demo follows a learner preparing for a foundational math assessment. The same workflow applies to any course: diagnose learning gaps, prioritize the next useful activity, and adapt to the learner’s available time—from foundational study to advanced coursework.</p></div>
-      <div className="usecase-steps">
-        <article><span className="usecase-step-number">01</span><h3>Diagnose</h3><p>Answer a course quiz. In this sample, questions cover fractions, equations, and proportional reasoning; results and topic mastery are saved.</p></article>
-        <article><span className="usecase-step-number">02</span><h3>Prioritize</h3><p>The deterministic planner ranks weak topics, checks prerequisites, and fits activities into 30 minutes.</p></article>
-        <article><span className="usecase-step-number">03</span><h3>Apply and collaborate</h3><p>Practice with lesson material, generate an educational visual, then work with a teacher or classmate in a live study room.</p></article>
+        <div className="landing-hero-visual" role="img" aria-label="Illustration of a personalized learning dashboard">
+          <div className="landing-visual-glow" />
+          <div className="landing-visual-spark landing-visual-spark-one"><Sparkles size={25} /></div>
+          <div className="landing-visual-spark landing-visual-spark-two"><Lightbulb size={24} /></div>
+          <div className="landing-visual-note"><span className="landing-note-icon"><Target size={17} /></span><span><strong>Your next step</strong><small>Picked for your progress</small></span><ArrowUpRight size={15} /></div>
+          <div className="landing-progress-card">
+            <div className="landing-progress-top"><span className="landing-mini-label">A SAMPLE LEARNING PLAN</span><span className="landing-progress-dots"><i /><i /><i /></span></div>
+            <div className="landing-progress-main"><div className="landing-progress-ring"><span>92<small>%</small></span></div><div><strong>Look at you go!</strong><span>Your weekly goal is in reach.</span></div></div>
+            <div className="landing-progress-bar"><span /></div>
+            <div className="landing-progress-foot"><span><Check size={13} /> 4 learning days</span><span>Great momentum</span></div>
+          </div>
+          <div className="landing-book-stack"><span /><span /><span /></div>
+          <div className="landing-tablet">
+            <div className="landing-tablet-camera" />
+            <div className="landing-tablet-screen"><span className="landing-tablet-logo"><GraduationCap size={23} /></span><span className="landing-tablet-line" /><span className="landing-tablet-line short" /><span className="landing-tablet-bars"><i /><i /><i /><i /></span></div>
+          </div>
+          <div className="landing-visual-caption"><span className="landing-caption-icon"><BrainCircuit size={17} /></span><span><strong>Your learning, your way</strong><small>One useful step at a time</small></span></div>
+        </div>
       </div>
     </section>
 
-    <footer className="usecase-footer"><span>EduPilot · Evidence-led learning across subjects and levels</span><Link href="/login">Open the student and teacher demo <ArrowRight size={13} /></Link></footer>
+    <section className="landing-feature-strip" aria-label="EduPilot features">
+      <div className="landing-feature-inner">
+        {features.map(({ icon: Icon, title, description }) => <article className="landing-feature" key={title}>
+          <span className="landing-feature-icon"><Icon size={20} strokeWidth={1.8} /></span>
+          <span className="landing-feature-copy"><strong>{title}</strong><small>{description}</small></span>
+        </article>)}
+      </div>
+    </section>
+
+    <section className="landing-courses landing-wrap" id="courses">
+      <div className="landing-courses-heading">
+        <div className="landing-section-intro">
+          <span className="landing-section-pill">Explore your next subject</span>
+          <h2>Popular courses</h2>
+          <p>Choose a course that sparks your curiosity and build skills one lesson at a time.</p>
+          <Link className="landing-button landing-button-compact" href="/login">View all courses <ArrowRight size={15} /></Link>
+        </div>
+        <div className="landing-course-grid" aria-live="polite">
+          {coursesQuery.isLoading && <><CourseSkeleton /><CourseSkeleton /><CourseSkeleton /></>}
+          {!coursesQuery.isLoading && courses.map((course) => <CourseCard key={course.id} course={course} />)}
+          {!coursesQuery.isLoading && !coursesQuery.error && courses.length === 0 && <div className="landing-courses-empty">
+            <span className="landing-empty-icon"><BookOpen size={22} /></span>
+            <strong>{searchTerm.trim() ? 'No courses found' : 'New courses are on the way'}</strong>
+            <p>{searchTerm.trim() ? 'Try a different subject or clear your search.' : 'Sign up to explore the learning space and see what is available.'}</p>
+            {searchTerm.trim() ? <Button variant="ghost" size="sm" className="landing-text-button" onClick={() => setSearchTerm('')}>Clear search</Button> : <Link className="landing-text-button" href="/register">Create an account <ArrowRight size={14} /></Link>}
+          </div>}
+          {!coursesQuery.isLoading && coursesQuery.error && <div className="landing-courses-empty">
+            <span className="landing-empty-icon"><BookOpen size={22} /></span>
+            <strong>Browse courses when you sign in</strong>
+            <p>The course catalogue will be ready as soon as the learning space is available.</p>
+            <Link className="landing-text-button" href="/login">Sign in to continue <ArrowRight size={14} /></Link>
+          </div>}
+        </div>
+      </div>
+    </section>
+
+    <section className="landing-steps" id="how-it-works">
+      <div className="landing-wrap landing-steps-inner">
+        <div className="landing-steps-intro">
+          <span className="landing-section-pill">How it works</span>
+          <h2>Your learning journey in 3 simple steps</h2>
+          <p>Start where you are. EduPilot helps you see what to do next and keeps your progress clear along the way.</p>
+        </div>
+        <div className="landing-step-list">
+          <article className="landing-step"><span className="landing-step-number">1</span><span className="landing-step-icon"><BookOpenCheck size={26} /></span><h3>Check your understanding</h3><p>Try a short diagnostic and uncover what you already know.</p></article>
+          <span className="landing-step-arrow"><ArrowRight size={21} /></span>
+          <article className="landing-step"><span className="landing-step-number">2</span><span className="landing-step-icon landing-step-icon-purple"><BrainCircuit size={26} /></span><h3>Get a personal plan</h3><p>See the lessons and practice that best fit your goals.</p></article>
+          <span className="landing-step-arrow"><ArrowRight size={21} /></span>
+          <article className="landing-step"><span className="landing-step-number">3</span><span className="landing-step-icon landing-step-icon-gold"><Trophy size={26} /></span><h3>Keep growing</h3><p>Track progress, celebrate wins, and adjust as you learn.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section className="landing-for-everyone landing-wrap" id="for-teachers">
+      <div className="landing-everyone-copy">
+        <span className="landing-section-pill">Learning that moves with you</span>
+        <h2>Small steps add up to big progress.</h2>
+        <p>Whether you are learning independently or guiding a class, EduPilot brings lessons, feedback, and collaboration into one welcoming space.</p>
+        <Link className="landing-button landing-button-compact" href="/register">Find your starting point <ArrowRight size={15} /></Link>
+      </div>
+      <div className="landing-benefit-grid">
+        <article className="landing-benefit-card"><span className="landing-benefit-icon"><Target size={19} /></span><strong>Focus on what matters</strong><p>Spend study time on topics that need your attention.</p></article>
+        <article className="landing-benefit-card"><span className="landing-benefit-icon benefit-purple"><ChartNoAxesCombined size={19} /></span><strong>Make progress visible</strong><p>See the skills you have built and what is next.</p></article>
+        <article className="landing-benefit-card"><span className="landing-benefit-icon benefit-gold"><MessageCircle size={19} /></span><strong>Learn together</strong><p>Bring your questions to teachers and study partners.</p></article>
+        <article className="landing-benefit-card"><span className="landing-benefit-icon benefit-green"><Clock3 size={19} /></span><strong>Go at your pace</strong><p>Fit learning around the time you have today.</p></article>
+      </div>
+    </section>
+
+    <section className="landing-cta landing-wrap">
+      <div className="landing-cta-decoration"><Sparkles size={32} /><span /><i /></div>
+      <div><span className="landing-cta-eyebrow">Your next chapter starts here</span><h2>Ready to make learning yours?</h2><p>Find a course, set a goal, and take the next small step.</p></div>
+      <Link className="landing-cta-button" href="/register">Get started free <ArrowRight size={16} /></Link>
+    </section>
+
+    <footer className="landing-footer" id="contact">
+      <div className="landing-wrap landing-footer-main">
+        <div className="landing-footer-brand">
+          <Link href="#top" className="landing-brand"><span className="landing-brand-mark"><GraduationCap size={22} /></span><span>Edu<span>Pilot</span></span></Link>
+          <p>Learn. Practice. Grow.<br />A clearer path to your next step.</p>
+        </div>
+        <div className="landing-footer-column"><strong>Explore</strong><a href="#courses">Courses</a><a href="#how-it-works">How it works</a><a href="#for-teachers">For teachers</a></div>
+        <div className="landing-footer-column"><strong>Your account</strong><Link href="/login">Sign in</Link><Link href="/register">Create account</Link><Link href="/help">Help center</Link></div>
+        <div className="landing-footer-note"><span className="landing-footer-spark"><Sparkles size={18} /></span><strong>A little progress, every day.</strong><p>Keep curious. Keep going.</p></div>
+      </div>
+      <div className="landing-footer-bottom"><div className="landing-wrap"><span>© {new Date().getFullYear()} EduPilot</span><span>Learn · Practice · Grow</span></div></div>
+    </footer>
   </main>;
 }

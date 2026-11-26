@@ -3,8 +3,8 @@ import '../styles/globals.css';
 import { Providers } from '@/store/providers';
 
 export const metadata: Metadata = {
-  title: 'EduPilot · Adaptive learning across subjects',
-  description: 'Diagnose math gaps and turn a learner’s available study time into an explainable, prerequisite-aware plan.',
+  title: 'EduPilot | Learn Smarter, Achieve Bigger',
+  description: 'Find a clear next step, build skills across subjects, and make progress with a personalized learning plan.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

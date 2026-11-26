@@ -8,6 +8,21 @@ import { CreateCourseDto, CreateLessonDto, CreateQuestionDto, CreateQuizDto, Cre
 export class CoursesService {
   constructor(private readonly prisma: PrismaService) {}
 
+  async listPublic() {
+    return this.prisma.course.findMany({
+      where: { status: 'PUBLISHED' },
+      orderBy: { updatedAt: 'desc' },
+      take: 20,
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        updatedAt: true,
+        _count: { select: { enrollments: true, topics: true } },
+      },
+    });
+  }
+
   async list(user: AuthUser, input: { page: number; limit: number; q?: string; sort?: string }) {
     const where: Prisma.CourseWhereInput = {
       ...(user.role === 'STUDENT' ? { status: 'PUBLISHED' as const } : user.role === 'TEACHER' ? { teacherId: user.id } : {}),

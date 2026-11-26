@@ -2,6 +2,7 @@ export type Role = 'STUDENT' | 'TEACHER' | 'ADMIN';
 export type User = { id: string; name: string; email: string; role: Role };
 export type AuthSession = { user: User; accessToken: string };
 export type Course = { id: string; title: string; description: string; status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'; isAiGenerated?: boolean; teacher?: { id: string; name: string }; _count?: { enrollments: number; topics: number }; enrollments?: Array<{ id: string; status: string }> };
+export type PublicCourse = Pick<Course, 'id' | 'title' | 'description'> & { updatedAt: string; _count: { enrollments: number; topics: number } };
 export type Lesson = { id: string; title: string; content: string; objectives?: unknown; estimatedMinutes: number; status?: string };
 export type Topic = { id: string; title: string; description: string; order: number; masteryThreshold: number; lessons: Lesson[]; prerequisites?: Array<{ prerequisiteTopicId: string }>; mastery?: Array<{ masteryScore: number; recentAccuracy: number | null; evidenceCount: number }> };
 export type CourseDetail = Course & { teacher: { id: string; name: string }; topics: Topic[]; quizzes: Array<{ id: string; title: string; description: string; isPublished: boolean; isArchived: boolean; maxAttempts: number; questionsPerAttempt: number | null; _count: { quizQuestions: number } }> };

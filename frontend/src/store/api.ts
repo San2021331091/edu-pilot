@@ -1,6 +1,6 @@
 import { createApi, fetchBaseQuery, FetchArgs, FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
 import { clearSession, setSession } from './auth-slice';
-import { AuthSession, Course, CourseDetail, LearningMedia, LearningMediaPurpose, LearningMediaType, PageResult, Quiz, RoomMessage, StudyPlan, StudyRoom, User } from '@/types';
+import { AuthSession, Course, CourseDetail, LearningMedia, LearningMediaPurpose, LearningMediaType, PageResult, PublicCourse, Quiz, RoomMessage, StudyPlan, StudyRoom, User } from '@/types';
 
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api/v1',
@@ -37,6 +37,7 @@ export const api = createApi({
     refresh: build.mutation<AuthSession, void>({ query: () => ({ url: 'auth/refresh', method: 'POST' }), invalidatesTags: ['Auth'] }),
     logout: build.mutation<{ success: boolean }, void>({ query: () => ({ url: 'auth/logout', method: 'POST' }), invalidatesTags: ['Auth'] }),
     me: build.query<User, void>({ query: () => 'auth/me', providesTags: ['Auth'] }),
+    publicCourses: build.query<PublicCourse[], void>({ query: () => 'public/courses' }),
     courses: build.query<PageResult<Course>, { page?: number; limit?: number; q?: string; sort?: string }>({ query: (params) => ({ url: 'courses', params }), providesTags: ['Course'] }),
     course: build.query<CourseDetail, string>({ query: (id) => `courses/${id}`, providesTags: (_r, _e, id) => [{ type: 'Course', id }] }),
     lesson: build.query<{ id: string; title: string; content: string; objectives: unknown; estimatedMinutes: number; topic: { id: string; title: string; description: string }; course: { id: string; title: string } }, string>({ query: (id) => `lessons/${id}`, providesTags: ['Course'] }),
@@ -96,7 +97,7 @@ export const api = createApi({
 });
 
 export const {
-  useRegisterMutation, useLoginMutation, useRefreshMutation, useLogoutMutation, useMeQuery,
+  useRegisterMutation, useLoginMutation, useRefreshMutation, useLogoutMutation, useMeQuery, usePublicCoursesQuery,
   useCoursesQuery, useCourseQuery, useLessonQuery, useEnrollMutation, useCreateCourseMutation, useUpdateCourseMutation, useArchiveCourseMutation, useGenerateCourseMutation, useCreateTopicMutation, useUpdateTopicMutation, useDeleteTopicMutation, useCreateLessonMutation, useUpdateLessonMutation, useArchiveLessonMutation, useCreateQuestionMutation, useQuestionsQuery, useUpdateQuestionMutation, useArchiveQuestionMutation, useApproveQuestionMutation, useCreateQuizMutation, useUpdateQuizMutation, useArchiveQuizMutation, useRestoreQuizMutation, usePublishQuizMutation,
   useQuizQuery, useStartAttemptMutation, useSubmitAttemptMutation, useResultQuery, useAnalyticsQuery, useMasteryQuery, useGeneratePlanMutation, useCurrentPlanQuery, useUpdatePlanItemMutation, useUpdatePreferencesMutation, useCourseAnalyticsQuery,
   useRoomsQuery, useRoomQuery, useRoomMessagesQuery, useCreateRoomMutation, useUpdateRoomMutation, useDeleteRoomMutation, useJoinRoomMutation, useLeaveRoomMutation, useRoomEventsQuery, useExplanationMutation, useTutorChatMutation, useQuizAnswerExplanationsMutation, useTeachBackMutation, useCreateLearningMediaMutation, useLearningMediaQuery, useLearningMediaProjectQuery, useQuestionDraftsMutation,

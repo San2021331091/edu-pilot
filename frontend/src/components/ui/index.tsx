@@ -1,5 +1,7 @@
 import { ReactNode } from 'react';
 import { AlertCircle, BookOpen } from 'lucide-react';
+export { Button } from './button';
+export { Card } from './card';
 
 export function PageHeader({ eyebrow, title, description, action }: { eyebrow?: string; title: string; description?: string; action?: ReactNode }) {
   return <div className="heading-row"><div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1 className="page-heading">{title}</h1>{description && <p className="page-subtitle">{description}</p>}</div>{action}</div>;
