@@ -139,7 +139,7 @@ export default function HomePage() {
     return <main className="content landing-auth-loading"><LoadingState label="Opening your learning space" /></main>;
   }
 
-  return <main className="landing-page" id="top">
+  return <div className="landing-page" id="top">
     <header className="landing-header">
       <div className="landing-header-inner">
         <Link href="#top" className="landing-brand" aria-label="EduPilot home">
@@ -149,7 +149,7 @@ export default function HomePage() {
 
         <nav className={`landing-nav${menuOpen ? ' is-open' : ''}`} aria-label="Main navigation">
           {navigation.map((item) => <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</a>)}
-          <a className="landing-mobile-signup" href="/register">Create account <ArrowRight size={15} /></a>
+          <Link className="landing-mobile-signup" href="/register">Create account <ArrowRight size={15} /></Link>
         </nav>
 
         <form className="landing-search" onSubmit={(event) => { event.preventDefault(); document.getElementById('courses')?.scrollIntoView({ behavior: 'smooth' }); }} role="search">
@@ -167,6 +167,7 @@ export default function HomePage() {
       </div>
     </header>
 
+    <main>
     <section className="landing-hero">
       <div className="landing-hero-inner">
         <div className="landing-hero-copy">
@@ -274,6 +275,7 @@ export default function HomePage() {
       <div><span className="landing-cta-eyebrow">Your next chapter starts here</span><h2>Ready to make learning yours?</h2><p>Find a course, set a goal, and take the next small step.</p></div>
       <Link className="landing-cta-button" href="/register">Get started free <ArrowRight size={16} /></Link>
     </section>
+    </main>
 
     <footer className="landing-footer" id="contact">
       <div className="landing-wrap landing-footer-main">
@@ -287,5 +289,5 @@ export default function HomePage() {
       </div>
       <div className="landing-footer-bottom"><div className="landing-wrap"><span>© {new Date().getFullYear()} EduPilot</span><span>Learn · Practice · Grow</span></div></div>
     </footer>
-  </main>;
+  </div>;
 }
