@@ -15,7 +15,7 @@ const sections: Record<Role, Array<{ href: string; title: string; icon: typeof L
   STUDENT: [
     { href: '/student/dashboard', title: 'Overview', icon: LayoutDashboard, group: 'LEARN' },
     { href: '/student/ai-chat', title: 'AI Chat', icon: MessageCircle },
-    { href: '/ai-studio', title: 'Learning media', icon: Image },
+    { href: '/ai-studio', title: 'Learning media', icon: Image, filePath: 'frontend/src/features/ai/index.tsx' },
     { href: '/student/courses', title: 'My courses', icon: BookOpen },
     { href: '/student/learning-path', title: 'Study plan', icon: Activity },
     { href: '/student/analytics', title: 'Progress', icon: ChartNoAxesCombined },
@@ -24,7 +24,7 @@ const sections: Record<Role, Array<{ href: string; title: string; icon: typeof L
   TEACHER: [
     { href: '/teacher/dashboard', title: 'Overview', icon: LayoutDashboard, group: 'TEACH' },
     { href: '/teacher/courses', title: 'Courses', icon: BookOpen },
-    { href: '/ai-studio', title: 'Learning media', icon: Image },
+    { href: '/ai-studio', title: 'Learning media', icon: Image, filePath: 'frontend/src/features/ai/index.tsx' },
     { href: '/teacher/question-bank', title: 'Question bank', icon: ClipboardList },
     { href: '/teacher/analytics', title: 'Class progress', icon: ChartNoAxesCombined },
     { href: '/teacher/study-rooms', title: 'Study rooms', icon: Users },

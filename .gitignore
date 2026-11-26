@@ -8,6 +8,8 @@ frontend/.next/**
 frontend/.next/*
 frontend/.next/**
 
+#images
+frontend/images/**
 # Logs
 *.log
 logs/
