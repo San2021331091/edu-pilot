@@ -1,0 +1,16 @@
+export type Role = 'STUDENT' | 'TEACHER' | 'ADMIN';
+export type User = { id: string; name: string; email: string; role: Role };
+export type AuthSession = { user: User; accessToken: string };
+export type Course = { id: string; title: string; description: string; status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'; isAiGenerated?: boolean; teacher?: { id: string; name: string }; _count?: { enrollments: number; topics: number }; enrollments?: Array<{ id: string; status: string }> };
+export type Lesson = { id: string; title: string; content: string; objectives?: unknown; estimatedMinutes: number; status?: string };
+export type Topic = { id: string; title: string; description: string; order: number; masteryThreshold: number; lessons: Lesson[]; prerequisites?: Array<{ prerequisiteTopicId: string }>; mastery?: Array<{ masteryScore: number; recentAccuracy: number | null; evidenceCount: number }> };
+export type CourseDetail = Course & { teacher: { id: string; name: string }; topics: Topic[]; quizzes: Array<{ id: string; title: string; description: string; isPublished: boolean; isArchived: boolean; maxAttempts: number; questionsPerAttempt: number | null; _count: { quizQuestions: number } }> };
+export type QuizQuestion = { id: string; type: 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE'; prompt: string; options: Array<{ id: string; text: string }>; points: number };
+export type Quiz = { id: string; title: string; description: string; course: string; maxAttempts: number; questionCount: number; randomized: boolean; questions: QuizQuestion[] };
+export type PlanItem = { id: string; topicId: string; lessonId?: string | null; activityType: string; estimatedMinutes: number; priorityScore: number; reason: string; evidence: Record<string, number | string | null>; status: 'PENDING' | 'ACCEPTED' | 'DISMISSED' | 'COMPLETED' | 'DEFERRED'; order: number; topic: { id: string; title: string; course: { title: string } }; lesson?: { id: string; title: string } | null };
+export type StudyPlan = { id: string; version: number; status: string; items: PlanItem[]; budgetMinutes: number; usedMinutes: number; remainingMinutes: number; deferredCount: number };
+export type RoomState = { activityId: string | null; notes: string };
+export type RoomMessage = { id: string; roomId: string; authorId: string; type: 'TEXT'; body: string; createdAt: string; author: Pick<User, 'id' | 'name' | 'role'> };
+export type StudyRoom = { id: string; title: string; state: RoomState; version: number; courseId: string | null; createdById: string; updatedAt: string; course?: { id: string; title: string; teacherId?: string } | null; participants?: Array<{ id: string; name: string; role: Role }>; _count?: { memberships: number } };
+export type PageResult<T> = { data: T[]; page: number; limit: number; total: number; pages: number };
+export type ApiErrorBody = { message?: string | string[]; error?: string };

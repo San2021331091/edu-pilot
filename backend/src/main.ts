@@ -1,0 +1,30 @@
+import 'reflect-metadata';
+import { ValidationPipe } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import cookieParser = require('cookie-parser');
+import helmet from 'helmet';
+import { AppModule } from './app.module';
+import { ApiExceptionFilter } from './common/api-exception.filter';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  app.setGlobalPrefix('api/v1');
+  app.use(helmet({ contentSecurityPolicy: false }));
+  app.use(cookieParser());
+  app.use((request: import('express').Request, response: import('express').Response, next: import('express').NextFunction) => {
+    const started = Date.now();
+    response.on('finish', () => console.log(JSON.stringify({ method: request.method, path: request.path, status: response.statusCode, durationMs: Date.now() - started })));
+    next();
+  });
+  const origin = process.env.FRONTEND_ORIGIN ?? 'http://localhost:3000';
+  app.enableCors({ origin: origin.split(',').map((item) => item.trim()), credentials: true, methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'] });
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true, transformOptions: { enableImplicitConversion: true } }));
+  app.useGlobalFilters(new ApiExceptionFilter());
+  const config = new DocumentBuilder().setTitle('EduPilot API').setDescription('Adaptive learning platform API').setVersion('1.0').addBearerAuth().build();
+  SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, config));
+  const port = Number(process.env.API_PORT ?? 4000);
+  await app.listen(port, '0.0.0.0');
+  app.enableShutdownHooks();
+}
+void bootstrap();

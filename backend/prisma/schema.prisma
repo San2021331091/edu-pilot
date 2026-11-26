@@ -1,0 +1,415 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DB_URL")
+}
+
+enum Role {
+  STUDENT
+  TEACHER
+  ADMIN
+}
+
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  COMPLETED
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum QuestionType {
+  SINGLE_CHOICE
+  MULTIPLE_CHOICE
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+}
+
+enum PlanStatus {
+  ACTIVE
+  SUPERSEDED
+}
+
+enum PlanItemStatus {
+  PENDING
+  ACCEPTED
+  DISMISSED
+  COMPLETED
+  DEFERRED
+}
+
+model User {
+  id             String           @id @default(uuid())
+  name           String
+  email          String           @unique
+  passwordHash   String
+  role           Role             @default(STUDENT)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  studentProfile StudentProfile?
+  teacherProfile TeacherProfile?
+  courses        Course[]         @relation("TeacherCourses")
+  enrollments    Enrollment[]
+  questions      Question[]       @relation("QuestionCreator")
+  quizAttempts   QuizAttempt[]
+  mastery        TopicMastery[]
+  studyPlans     StudyPlan[]
+  createdRooms   StudyRoom[]       @relation("RoomCreator")
+  roomMemberships StudyRoomMembership[]
+  roomMessages   RoomMessage[]    @relation("RoomMessageAuthor")
+  roomReactions  RoomReaction[]
+  refreshSessions RefreshSession[]
+  auditLogs      AuditLog[]
+  aiUsage        AiUsage[]
+}
+
+model StudentProfile {
+  userId                 String   @id
+  learningPreferences    Json?
+  availableStudyMinutes  Int      @default(30)
+  user                   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model TeacherProfile {
+  userId String @id
+  bio    String?
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Course {
+  id          String       @id @default(uuid())
+  teacherId   String
+  title       String
+  description String
+  status      CourseStatus @default(DRAFT)
+  isAiGenerated Boolean    @default(false)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  teacher     User         @relation("TeacherCourses", fields: [teacherId], references: [id], onDelete: Cascade)
+  topics      Topic[]
+  enrollments Enrollment[]
+  quizzes     Quiz[]
+  rooms       StudyRoom[]
+  @@index([status, title])
+  @@index([teacherId, updatedAt])
+}
+
+model Enrollment {
+  id         String           @id @default(uuid())
+  courseId   String
+  studentId  String
+  status     EnrollmentStatus @default(ACTIVE)
+  enrolledAt DateTime         @default(now())
+  course     Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  student    User             @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  @@unique([courseId, studentId])
+  @@index([studentId, status])
+}
+
+model Topic {
+  id               String             @id @default(uuid())
+  courseId         String
+  title            String
+  description      String
+  order            Int                @default(0)
+  masteryThreshold Int                @default(70)
+  course           Course             @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons          Lesson[]
+  questions        Question[]
+  prerequisites    TopicPrerequisite[] @relation("TopicNext")
+  unlocks          TopicPrerequisite[] @relation("TopicPrerequisite")
+  mastery          TopicMastery[]
+  planItems        StudyPlanItem[]
+  @@index([courseId, order])
+}
+
+model TopicPrerequisite {
+  topicId              String
+  prerequisiteTopicId  String
+  topic                Topic @relation("TopicNext", fields: [topicId], references: [id], onDelete: Cascade)
+  prerequisiteTopic    Topic @relation("TopicPrerequisite", fields: [prerequisiteTopicId], references: [id], onDelete: Cascade)
+  @@id([topicId, prerequisiteTopicId])
+}
+
+model Lesson {
+  id              String        @id @default(uuid())
+  topicId         String
+  title           String
+  content         String
+  objectives      Json?
+  estimatedMinutes Int          @default(10)
+  status          ContentStatus @default(DRAFT)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  topic           Topic         @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  planItems       StudyPlanItem[]
+}
+
+model Question {
+  id            String       @id @default(uuid())
+  topicId       String
+  createdById   String
+  type          QuestionType
+  prompt        String
+  options       Json
+  correctAnswer Json
+  explanation   String
+  status        ContentStatus @default(DRAFT)
+  isAiGenerated Boolean       @default(false)
+  topic         Topic         @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  createdBy     User          @relation("QuestionCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  quizQuestions QuizQuestion[]
+  answers       QuizAnswer[]
+  attemptSelections QuizAttemptQuestion[]
+  @@index([topicId, status])
+}
+
+model Quiz {
+  id               String         @id @default(uuid())
+  courseId         String
+  title            String
+  description      String         @default("")
+  isPublished      Boolean        @default(false)
+  isArchived       Boolean        @default(false)
+  showExplanations Boolean        @default(true)
+  maxAttempts      Int            @default(3)
+  questionsPerAttempt Int?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  course           Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  quizQuestions    QuizQuestion[]
+  attempts         QuizAttempt[]
+  planItems        StudyPlanItem[]
+  @@index([courseId, isPublished])
+}
+
+model QuizQuestion {
+  quizId     String
+  questionId String
+  order      Int      @default(0)
+  points     Int      @default(1)
+  quiz       Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  @@id([quizId, questionId])
+  @@index([quizId, order])
+}
+
+model QuizAttempt {
+  id             String        @id @default(uuid())
+  quizId         String
+  studentId      String
+  startedAt      DateTime      @default(now())
+  submittedAt    DateTime?
+  score          Float?
+  status         AttemptStatus @default(IN_PROGRESS)
+  idempotencyKey String
+  quiz           Quiz          @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  student        User          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  answers        QuizAnswer[]
+  questionSelections QuizAttemptQuestion[]
+  @@unique([studentId, idempotencyKey])
+  @@index([studentId, submittedAt])
+}
+
+model QuizAttemptQuestion {
+  attemptId  String
+  questionId String
+  order      Int      @default(0)
+  points     Int      @default(1)
+  attempt    QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question   Question    @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  @@id([attemptId, questionId])
+  @@unique([attemptId, order])
+  @@index([questionId])
+}
+
+model QuizAnswer {
+  id              String      @id @default(uuid())
+  attemptId       String
+  questionId      String
+  submittedAnswer Json
+  confidenceLevel String?
+  isCorrect       Boolean
+  awardedScore    Float
+  attempt         QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question        Question    @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  @@unique([attemptId, questionId])
+}
+
+model TopicMastery {
+  id            String   @id @default(uuid())
+  studentId     String
+  topicId       String
+  masteryScore  Float    @default(0)
+  recentAccuracy Float?
+  evidenceCount Int      @default(0)
+  calculatedAt  DateTime @updatedAt
+  student       User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  topic         Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  @@unique([studentId, topicId])
+}
+
+model StudyPlan {
+  id        String          @id @default(uuid())
+  studentId String
+  version   Int
+  status    PlanStatus      @default(ACTIVE)
+  budgetMinutes Int         @default(30)
+  plannedMinutes Int        @default(0)
+  createdAt DateTime        @default(now())
+  student   User            @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  items     StudyPlanItem[]
+  @@unique([studentId, version])
+  @@index([studentId, status])
+}
+
+model StudyPlanItem {
+  id               String         @id @default(uuid())
+  studyPlanId      String
+  topicId          String
+  lessonId         String?
+  quizId           String?
+  activityType     String
+  estimatedMinutes Int
+  priorityScore    Float
+  reason           String
+  evidence         Json
+  status           PlanItemStatus @default(PENDING)
+  order            Int
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  studyPlan        StudyPlan      @relation(fields: [studyPlanId], references: [id], onDelete: Cascade)
+  topic            Topic          @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  lesson           Lesson?        @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  quiz             Quiz?          @relation(fields: [quizId], references: [id], onDelete: SetNull)
+  @@unique([studyPlanId, order])
+}
+
+model StudyRoom {
+  id          String                @id @default(uuid())
+  courseId    String?
+  createdById String
+  title       String
+  state       Json
+  version     Int                   @default(1)
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  course      Course?               @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  createdBy   User                  @relation("RoomCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  memberships StudyRoomMembership[]
+  events      RoomEvent[]
+  messages    RoomMessage[]
+  reactions   RoomReaction[]
+  @@index([courseId, updatedAt])
+}
+
+model StudyRoomMembership {
+  id       String    @id @default(uuid())
+  roomId   String
+  userId   String
+  joinedAt DateTime  @default(now())
+  leftAt   DateTime?
+  room     StudyRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([roomId, userId])
+  @@index([roomId, leftAt])
+}
+
+model RoomEvent {
+  id        String   @id @default(uuid())
+  roomId    String
+  actorId   String
+  eventType String
+  payload   Json
+  version   Int
+  createdAt DateTime @default(now())
+  room      StudyRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  @@unique([roomId, version])
+  @@index([roomId, createdAt])
+}
+
+model RoomMessage {
+  id        String         @id @default(uuid())
+  roomId    String
+  authorId  String
+  type      MessageType
+  body      String
+  metadata  Json
+  createdAt DateTime       @default(now())
+  room      StudyRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  author    User      @relation("RoomMessageAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  reactions RoomReaction[]
+  @@index([roomId, createdAt])
+}
+
+model RoomReaction {
+  id        String       @id @default(uuid())
+  roomId    String
+  messageId String
+  userId    String
+  emoji     String
+  createdAt DateTime     @default(now())
+  room      StudyRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  message   RoomMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([messageId, userId, emoji])
+  @@index([roomId, createdAt])
+}
+
+enum MessageType {
+  TEXT
+  SYSTEM
+  FILE
+  CALL
+}
+
+model RefreshSession {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, expiresAt])
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  actorId      String
+  action       String
+  resourceType String
+  resourceId   String
+  metadata     Json?
+  createdAt    DateTime @default(now())
+  actor        User     @relation(fields: [actorId], references: [id], onDelete: Cascade)
+  @@index([createdAt, action])
+  @@index([actorId, createdAt])
+}
+
+model AiUsage {
+  id        String   @id @default(uuid())
+  userId    String?
+  task      String
+  model     String
+  status    String
+  latencyMs Int
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  @@index([createdAt, task])
+}

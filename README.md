@@ -1,0 +1,65 @@
+# EduPilot
+
+EduPilot is an adaptive learning platform built around a real student workflow: enroll in a course, take a quiz, save topic mastery, generate an explainable study plan, and collaborate in a versioned study room.
+
+## Hackathon use case
+
+A learner preparing for a foundational math assessment has only 30 minutes to study and is unsure where to begin. A short diagnostic shows uneven understanding: fractions at 35%, linear equations at 82%, and proportional reasoning at 48%. EduPilot uses those saved results to prioritize a weak prerequisite, fit a feasible set of activities into the learner's time, and explain why each activity was selected. The learner can then practice a practical application of ratios by comparing grocery unit prices, while a teacher can review course progress and help in a live study room.
+
+This scenario connects the product's two competition challenges to a student need: the deterministic planner makes and explains a constrained learning decision (A02), and the versioned study room synchronizes shared work between classmates without losing newer updates (A01). The mastery values shown on the public page are seeded demo evidence, not population statistics. Quiz submissions create and update the learner's persisted mastery evidence.
+
+## Requirements
+
+- Node.js 20.9 or newer
+- PostgreSQL 16 or newer (or Docker Compose)
+- npm 10 or newer
+
+## Local setup
+
+1. Copy `.env.example` to `.env` and set `DB_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and a private `DEMO_PASSWORD`. OpenRouter is optional; the deterministic study planner works without it.
+2. Start PostgreSQL with `docker compose up -d postgres`, or use your own PostgreSQL database.
+3. Install and initialize the app:
+
+   ```sh
+   npm install
+   npm run db:generate
+   npm run db:migrate
+   npm run db:seed
+   npm run dev
+   ```
+
+4. Open <http://localhost:3000>. The API and Swagger docs are at <http://localhost:4000/api/docs>.
+
+The seed command creates demo users at `student@edupilot.demo`, `teacher@edupilot.demo`, and `admin@edupilot.demo`. Each seed run sets their password from local `DEMO_PASSWORD` (or generates one and prints it); rerunning the seed updates those demo account password hashes. Passwords are never stored in the repository. The seeded student starts with the specification’s 35%, 82%, and 48% mastery scenario so the time and prerequisite constraints can be demonstrated; subsequent mastery is recalculated from persisted quiz answers.
+
+## Workflows
+
+- **Student:** browse and enroll in published courses, chat with the AI tutor in general mode or with enrolled course context, take quizzes, review results and mastery, generate a time-bounded study plan, update plan-item status, create/join study rooms.
+- **Teacher:** generate original course drafts with DeepSeek, generate question drafts from published lessons, review and approve questions, create quizzes from those AI questions, publish courses, and view course analytics. Each randomized quiz attempt stores its own question selection for consistent grading.
+- **Admin:** inspect users and platform audit activity through protected admin endpoints.
+- **Study rooms:** shared updates carry a monotonically increasing version, are checked against the submitted expected version, and are stored in PostgreSQL before they are broadcast. Text chat is persisted and delivered live to room members. Audio and video use browser WebRTC peer-to-peer media; authenticated Socket.IO relays only call invitations and SDP/ICE signaling. Calls use STUN for direct connectivity and require a secure context (localhost or HTTPS) plus microphone/camera permission. A TURN relay may be needed on restrictive networks.
+- **AI:** OpenRouter is backend-only. The default model is DeepSeek V4 Flash Latest (`~deepseek/deepseek-v4-flash-latest`); set `OPENROUTER_MODEL` to another model ID if desired. Teachers can generate course outlines and lessons, then generate question banks from published lessons. DeepSeek output is schema-validated, quiz questions require teacher approval, and each attempt draws a random subset from the approved AI pool. The student AI Chat is conversational and can use published material from an enrolled course. Topic explanations use Freemodel's `claude opus 4.6` model when `FREEMODEL_API_KEY` is configured. Chat transcripts stay in the browser session; only AI usage metadata is saved. Planner decisions remain deterministic.
+
+## Hackathon demo walkthrough
+
+1. Start the app and seed the database using the setup steps above. Sign in as `student@edupilot.demo` with the local demo password printed by the seed command; the password is generated locally or supplied through `DEMO_PASSWORD` and is not committed.
+2. On the student dashboard, inspect the seeded mastery evidence and generate a 30-minute plan. Open the study plan to see the ranking evidence, prerequisite handling, and any activity deferred by the time limit.
+3. Open the recommended lesson, then try the course's **Starting point check** quiz. Its submitted answers are persisted and update mastery, so a newly generated plan can respond to the learner's latest evidence. The course also includes a grocery unit-price lesson that applies proportional reasoning to an everyday choice.
+4. Open **Study rooms** in two authorized browser sessions and join **Foundations study room**. Update its shared activity or notes in one session and observe the saved version arrive in the other. Reconnecting reloads the current server snapshot; a stale update is rejected so it cannot replace newer room state.
+5. Sign in as `teacher@edupilot.demo` to show course authoring, teacher-reviewed question drafts, and course progress. Use the same locally generated demo password.
+
+Use the local seed output for credentials during a presentation; never put the generated password or a real secret in slides, source control, or a public demo description.
+
+## API and architecture
+
+The NestJS API owns auth, role checks, resource ownership, persistence, quiz scoring, mastery calculation, recommendation ranking, and real-time room authorization. PostgreSQL is accessed through Prisma. The Next.js frontend uses Redux Toolkit and RTK Query for shared API data, React Hook Form and Zod for forms, Socket.IO for live room state, and Recharts for progress visualization.
+
+The planner scores topics using mastery deficit, recent accuracy, prerequisite readiness, activity duration, and recency. It chooses a feasible ordered subset within the student's available minutes and returns reasons/evidence with deferred activities. A room update with a stale expected version is rejected with HTTP 409; clients reconcile by fetching the current server snapshot.
+
+## Environment
+
+See `.env.example`. `DB_URL` is the required database connection. Add a private `OPENROUTER_API_KEY` to enable DeepSeek course generation, question drafting, and chat; add `FREEMODEL_API_KEY` for topic explanations. Do not commit `.env` or real credentials. Set `FRONTEND_ORIGIN` to the deployed frontend origin before deployment. Use HTTPS, secure cookies, a strong JWT secret, and production database migrations in hosted environments.
+
+## Current implementation scope
+
+This repository is designed to run locally with seeded demonstration data. It includes the core student learning path, teacher content authoring, deterministic planning, and persistent real-time rooms. Deployment infrastructure, production identity federation, and a full administrative console require environment-specific configuration and are not claimed as completed here.
