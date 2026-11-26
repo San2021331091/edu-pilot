@@ -12,7 +12,8 @@ import {
   BrainCircuit,
   Calculator,
   ChartNoAxesCombined,
-  Check,
+  ChevronLeft,
+  ChevronRight,
   Clock3,
   Code2,
   GraduationCap,
@@ -31,6 +32,7 @@ import { Button, Card, LoadingState } from '@/components/ui';
 import { usePublicCoursesQuery } from '@/store/api';
 import { useAppSelector } from '@/store/hooks';
 import { homeForRole } from '@/lib/utils';
+import { API_BASE_URL } from '@/lib/api-base';
 import { PublicCourse } from '@/types';
 
 const navigation = [
@@ -61,10 +63,13 @@ function themeForCourse(course: PublicCourse) {
   return subjectThemes.find((theme) => theme.words.test(text)) ?? subjectThemes[subjectThemes.length - 1];
 }
 
+function publicApiBase() {
+  return API_BASE_URL;
+}
+
 function courseImageUrl(course: PublicCourse) {
-  const apiBase = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api/v1').replace(/\/$/, '');
   const version = encodeURIComponent(String(Date.parse(course.updatedAt) || course.updatedAt));
-  return `${apiBase}/public/courses/${encodeURIComponent(course.id)}/image?v=${version}`;
+  return `${publicApiBase()}/public/courses/${encodeURIComponent(course.id)}/image?v=${version}`;
 }
 
 function CourseArtwork({ course }: { course: PublicCourse }) {
@@ -113,6 +118,68 @@ function CourseSkeleton() {
     <div className="landing-course-skeleton-art" />
     <div className="landing-course-skeleton-copy"><span /><span /><span /></div>
   </Card>;
+}
+
+function HeroCarousel() {
+  const slides = [
+    { src: '/images/hero-carousel/slide-1.jpg' },
+    { src: '/images/hero-carousel/slide-2.jpg' },
+    { src: '/images/hero-carousel/slide-3.jpg' },
+    { src: '/images/hero-carousel/slide-4.jpg' },
+    { src: '/images/hero-carousel/slide-5.jpg' },
+  ];
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused) return;
+    const timer = window.setInterval(() => setActiveIndex((index) => (index + 1) % slides.length), 7500);
+    return () => window.clearInterval(timer);
+  }, [paused, slides.length]);
+
+  const move = (direction: -1 | 1) => setActiveIndex((index) => (index + direction + slides.length) % slides.length);
+
+  return <div
+    className="landing-hero-visual"
+    role="region"
+    aria-roledescription="carousel"
+    aria-label="Student learning banners"
+    onMouseEnter={() => setPaused(true)}
+    onMouseLeave={() => setPaused(false)}
+    onFocus={() => setPaused(true)}
+    onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false); }}
+  >
+    <div className="landing-visual-glow" aria-hidden="true" />
+    <div className="landing-hero-slide-stack" aria-live="off">
+      {slides.map((slide, index) => <img
+        key={slide.src}
+        className={`landing-hero-person${index === activeIndex ? ' is-active' : ''}`}
+        src={slide.src}
+        alt=""
+        aria-hidden="true"
+        loading="eager"
+        fetchPriority={index === activeIndex ? 'high' : 'auto'}
+        decoding="async"
+      />)}
+    </div>
+    <div className="landing-visual-spark landing-visual-spark-one" aria-hidden="true"><Sparkles size={25} /></div>
+    <div className="landing-visual-spark landing-visual-spark-two" aria-hidden="true"><Lightbulb size={24} /></div>
+    <div className="landing-carousel-controls" aria-label="Banner controls">
+      <button type="button" className="landing-carousel-arrow" aria-label="Previous banner" onClick={() => move(-1)}><ChevronLeft size={16} /></button>
+      <span className="landing-carousel-position">0{activeIndex + 1}<i />0{slides.length}</span>
+      <div className="landing-carousel-dots">
+        {slides.map((slide, index) => <button
+          key={slide.src}
+          type="button"
+          className={`landing-carousel-dot${index === activeIndex ? ' is-active' : ''}`}
+          aria-label={`Show banner ${index + 1} of ${slides.length}`}
+          aria-pressed={index === activeIndex}
+          onClick={() => setActiveIndex(index)}
+        />)}
+      </div>
+      <button type="button" className="landing-carousel-arrow" aria-label="Next banner" onClick={() => move(1)}><ChevronRight size={16} /></button>
+    </div>
+  </div>;
 }
 
 export default function HomePage() {
@@ -181,24 +248,7 @@ export default function HomePage() {
           <div className="landing-hero-note"><span className="landing-avatars" aria-hidden="true"><i><GraduationCap size={14} /></i><i><BookOpen size={14} /></i><i><BrainCircuit size={14} /></i></span><span>Study at your pace. Grow with every step.</span></div>
         </div>
 
-        <div className="landing-hero-visual" role="img" aria-label="Illustration of a personalized learning dashboard">
-          <div className="landing-visual-glow" />
-          <div className="landing-visual-spark landing-visual-spark-one"><Sparkles size={25} /></div>
-          <div className="landing-visual-spark landing-visual-spark-two"><Lightbulb size={24} /></div>
-          <div className="landing-visual-note"><span className="landing-note-icon"><Target size={17} /></span><span><strong>Your next step</strong><small>Picked for your progress</small></span><ArrowUpRight size={15} /></div>
-          <div className="landing-progress-card">
-            <div className="landing-progress-top"><span className="landing-mini-label">A SAMPLE LEARNING PLAN</span><span className="landing-progress-dots"><i /><i /><i /></span></div>
-            <div className="landing-progress-main"><div className="landing-progress-ring"><span>92<small>%</small></span></div><div><strong>Look at you go!</strong><span>Your weekly goal is in reach.</span></div></div>
-            <div className="landing-progress-bar"><span /></div>
-            <div className="landing-progress-foot"><span><Check size={13} /> 4 learning days</span><span>Great momentum</span></div>
-          </div>
-          <div className="landing-book-stack"><span /><span /><span /></div>
-          <div className="landing-tablet">
-            <div className="landing-tablet-camera" />
-            <div className="landing-tablet-screen"><span className="landing-tablet-logo"><GraduationCap size={23} /></span><span className="landing-tablet-line" /><span className="landing-tablet-line short" /><span className="landing-tablet-bars"><i /><i /><i /><i /></span></div>
-          </div>
-          <div className="landing-visual-caption"><span className="landing-caption-icon"><BrainCircuit size={17} /></span><span><strong>Your learning, your way</strong><small>One useful step at a time</small></span></div>
-        </div>
+        <HeroCarousel />
       </div>
     </section>
 
@@ -248,7 +298,7 @@ export default function HomePage() {
         <div className="landing-step-list">
           <article className="landing-step"><span className="landing-step-number">1</span><span className="landing-step-icon"><BookOpenCheck size={26} /></span><h3>Check your understanding</h3><p>Try a short diagnostic and uncover what you already know.</p></article>
           <span className="landing-step-arrow"><ArrowRight size={21} /></span>
-          <article className="landing-step"><span className="landing-step-number">2</span><span className="landing-step-icon landing-step-icon-purple"><BrainCircuit size={26} /></span><h3>Get a personal plan</h3><p>See the lessons and practice that best fit your goals.</p></article>
+          <article className="landing-step"><span className="landing-step-number">2</span><span className="landing-step-icon landing-step-icon-coral"><BrainCircuit size={26} /></span><h3>Get a personal plan</h3><p>See the lessons and practice that best fit your goals.</p></article>
           <span className="landing-step-arrow"><ArrowRight size={21} /></span>
           <article className="landing-step"><span className="landing-step-number">3</span><span className="landing-step-icon landing-step-icon-gold"><Trophy size={26} /></span><h3>Keep growing</h3><p>Track progress, celebrate wins, and adjust as you learn.</p></article>
         </div>
@@ -264,7 +314,7 @@ export default function HomePage() {
       </div>
       <div className="landing-benefit-grid">
         <article className="landing-benefit-card"><span className="landing-benefit-icon"><Target size={19} /></span><strong>Focus on what matters</strong><p>Spend study time on topics that need your attention.</p></article>
-        <article className="landing-benefit-card"><span className="landing-benefit-icon benefit-purple"><ChartNoAxesCombined size={19} /></span><strong>Make progress visible</strong><p>See the skills you have built and what is next.</p></article>
+        <article className="landing-benefit-card"><span className="landing-benefit-icon benefit-coral"><ChartNoAxesCombined size={19} /></span><strong>Make progress visible</strong><p>See the skills you have built and what is next.</p></article>
         <article className="landing-benefit-card"><span className="landing-benefit-icon benefit-gold"><MessageCircle size={19} /></span><strong>Learn together</strong><p>Bring your questions to teachers and study partners.</p></article>
         <article className="landing-benefit-card"><span className="landing-benefit-icon benefit-green"><Clock3 size={19} /></span><strong>Go at your pace</strong><p>Fit learning around the time you have today.</p></article>
       </div>

@@ -1,9 +1,10 @@
 import { createApi, fetchBaseQuery, FetchArgs, FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
 import { clearSession, setSession } from './auth-slice';
 import { AuthSession, Course, CourseDetail, LearningMedia, LearningMediaPurpose, LearningMediaType, PageResult, PublicCourse, Quiz, RoomMessage, StudyPlan, StudyRoom, User } from '@/types';
+import { API_BASE_URL } from '@/lib/api-base';
 
 const rawBaseQuery = fetchBaseQuery({
-  baseUrl: process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api/v1',
+  baseUrl: API_BASE_URL,
   credentials: 'include',
   prepareHeaders: (headers, { getState }) => {
     const token = (getState() as { auth: { accessToken: string | null } }).auth.accessToken;

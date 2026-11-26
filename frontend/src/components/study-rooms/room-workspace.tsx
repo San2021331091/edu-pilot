@@ -10,6 +10,7 @@ import { AppShell } from '@/components/navigation/app-shell';
 import { ErrorState, LoadingState, PageHeader, StatusBadge } from '@/components/ui';
 import { useAppSelector } from '@/store/hooks';
 import { useJoinRoomMutation } from '@/store/api';
+import { API_BASE_URL } from '@/lib/api-base';
 import { errorMessage, initials } from '@/lib/utils';
 import { Role, RoomState, StudyRoom } from '@/types';
 import { RoomChatPanel } from './room-chat-panel';
@@ -36,7 +37,7 @@ export function RoomWorkspace({ roles }: { roles: Role[] }) {
     void joinRoom(params.roomId).unwrap().then((snapshot) => {
       if (!active) return;
       setRoom(snapshot); applySnapshot({ roomId: snapshot.id, state: snapshot.state, version: snapshot.version, participants: snapshot.participants });
-      const apiUrl = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api/v1').replace(/\/api\/v1\/?$/, '');
+      const apiUrl = API_BASE_URL.replace(/\/api\/v1\/?$/, '');
       socket = io(`${apiUrl}/rooms`, { auth: { token }, withCredentials: true, reconnection: true, reconnectionAttempts: Infinity, timeout: 8000 });
       socketRef.current = socket;
       setLiveSocket(socket);

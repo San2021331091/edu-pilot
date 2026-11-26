@@ -1,4 +1,9 @@
+import { clsx, type ClassValue } from 'clsx';
 import { ApiErrorBody, Role } from '@/types';
+
+export function cn(...inputs: ClassValue[]) {
+  return clsx(inputs);
+}
 
 export function errorMessage(error: unknown, fallback = 'Something went wrong. Please try again.') {
   if (error && typeof error === 'object' && 'data' in error) {
@@ -26,4 +31,6 @@ export function formatDate(value?: string | Date | null) {
   return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(new Date(value));
 }
 
-export function formatRole(role: Role) { return role[0] + role.slice(1).toLowerCase(); }
+export function formatRole(role: Role) {
+  return role[0] + role.slice(1).toLowerCase();
+}

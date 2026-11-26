@@ -3,8 +3,12 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Activity, BookOpen, ChartNoAxesCombined, ClipboardList, GraduationCap, Image, LayoutDashboard, LogOut, Menu, MessageCircle, ShieldCheck, Users, X, CircleHelp } from 'lucide-react';
+import {
+  Activity, BookOpen, ChartNoAxesCombined, CircleHelp, ClipboardList,
+  GraduationCap, Image, LayoutDashboard, LogOut, Menu, MessageCircle, ShieldCheck, Users, X,
+} from 'lucide-react';
 import { toast } from 'sonner';
+import { Avatar, AvatarFallback, Button, LoadingState } from '@/components/ui';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { useLogoutMutation } from '@/store/api';
 import { clearSession } from '@/store/auth-slice';
@@ -40,18 +44,41 @@ function Sidebar({ mobile = false, close }: { mobile?: boolean; close?: () => vo
   const user = useAppSelector((state) => state.auth.user);
   const pathname = usePathname();
   if (!user) return null;
-  return <aside className={`sidebar${mobile ? ' mobile-nav open' : ''}`}>
-    <Link href={homeForRole(user.role)} className="brand" onClick={close}><span className="brand-mark"><GraduationCap size={19} /></span><span>EduPilot</span></Link>
-    <div className="nav-caption">{sections[user.role][0]?.group}</div>
-    <nav className="side-nav" aria-label="Main navigation">
-      {sections[user.role].map((item) => { const Icon = item.icon; const active = pathname === item.href || (item.href.endsWith('/courses') && pathname.startsWith(item.href + '/')); return <Link key={item.href} href={item.href} onClick={close} className={`nav-link${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined}><Icon size={17} strokeWidth={1.8} />{item.title}</Link>; })}
-    </nav>
-    <div className="side-bottom">
-      <Link className="nav-link" href="/help"><CircleHelp size={17} strokeWidth={1.8} />Help center</Link>
-      <div className="profile-mini"><span className="avatar small">{initials(user.name)}</span><div style={{ minWidth: 0, flex: 1 }}><div className="profile-name" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.name}</div><div className="profile-role">{formatRole(user.role)}</div></div></div>
-      <div className="side-footer">A little progress, every day.</div>
-    </div>
-  </aside>;
+  return (
+    <aside className={`sidebar${mobile ? ' mobile-nav open' : ''}`} aria-label={mobile ? 'Mobile navigation' : 'Sidebar navigation'}>
+      <Link href={homeForRole(user.role)} className="brand" onClick={close}>
+        <span className="brand-mark"><GraduationCap size={19} /></span>
+        <span>EduPilot</span>
+      </Link>
+      <div className="nav-caption">{sections[user.role][0]?.group}</div>
+      <nav className="side-nav" aria-label="Main navigation">
+        {sections[user.role].map((item) => {
+          const Icon = item.icon;
+          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+          return (
+            <Link key={item.href} href={item.href} onClick={close} className={`nav-link${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined}>
+              <Icon size={17} strokeWidth={1.8} />
+              {item.title}
+            </Link>
+          );
+        })}
+      </nav>
+      <div className="side-bottom">
+        <Link className={`nav-link${pathname === '/help' ? ' active' : ''}`} href="/help" onClick={close}>
+          <CircleHelp size={17} strokeWidth={1.8} />
+          Help center
+        </Link>
+        <div className="profile-mini">
+          <Avatar className="size-8 text-[11px]"><AvatarFallback>{initials(user.name)}</AvatarFallback></Avatar>
+          <div className="min-w-0 flex-1">
+            <div className="profile-name truncate">{user.name}</div>
+            <div className="profile-role">{formatRole(user.role)}</div>
+          </div>
+        </div>
+        <div className="side-footer">A little progress, every day.</div>
+      </div>
+    </aside>
+  );
 }
 
 export function AppShell({ children, roles }: { children: React.ReactNode; roles: Role[] }) {
@@ -61,24 +88,78 @@ export function AppShell({ children, roles }: { children: React.ReactNode; roles
   const [logout] = useLogoutMutation();
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+
   useEffect(() => {
     if (status === 'guest') router.replace('/login');
     if (user && !roles.includes(user.role)) router.replace(homeForRole(user.role));
   }, [status, user, roles, router]);
-  if (status === 'unknown') return <div className="content"><div className="card card-pad"><div className="loading-line" style={{ width: 180 }} /></div></div>;
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
+
+  if (status === 'unknown') {
+    return (
+      <div className="content">
+        <LoadingState label="Restoring your session" />
+      </div>
+    );
+  }
   if (!user || !roles.includes(user.role)) return null;
-  const title = [...sections[user.role]].find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))?.title ?? 'EduPilot';
+
+  const title =
+    pathname === '/help'
+      ? 'Help center'
+      : [...sections[user.role]].find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))?.title ?? 'EduPilot';
+
   const logoutUser = async () => {
-    try { await logout().unwrap(); dispatch(clearSession()); router.replace('/login'); }
-    catch (error) { toast.error(errorMessage(error)); }
+    try {
+      await logout().unwrap();
+      dispatch(clearSession());
+      router.replace('/login');
+    } catch (error) {
+      toast.error(errorMessage(error));
+    }
   };
-  return <div className="app-layout">
-    <Sidebar />
-    {menuOpen && <button className="mobile-backdrop" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
-    {menuOpen && <Sidebar mobile close={() => setMenuOpen(false)} />}
-    <main className="main">
-      <header className="topbar"><div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><button className="mobile-menu" aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen((value) => !value)}>{menuOpen ? <X size={19} /> : <Menu size={19} />}</button><div className="top-title">{title}</div></div><div className="top-right"><span className="profile-role" style={{ color: '#78716c' }}>Good to see you, {user.name.split(' ')[0]}</span><span className="avatar small">{initials(user.name)}</span><button className="icon-btn" aria-label="Sign out" title="Sign out" onClick={logoutUser}><LogOut size={16} /></button></div></header>
-      <div className="content">{children}</div>
-    </main>
-  </div>;
+
+  return (
+    <div className="app-layout">
+      <Sidebar />
+      {menuOpen && <button className="mobile-backdrop" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
+      {menuOpen && <Sidebar mobile close={() => setMenuOpen(false)} />}
+      <main className="main">
+        <header className="topbar">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <button
+              type="button"
+              className="mobile-menu"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((value) => !value)}
+            >
+              {menuOpen ? <X size={19} /> : <Menu size={19} />}
+            </button>
+            <div className="top-title">{title}</div>
+          </div>
+          <div className="top-right">
+            <span className="topbar-greeting">Good to see you, {user.name.split(' ')[0]}</span>
+            <Avatar className="size-7.5 text-[11px]"><AvatarFallback>{initials(user.name)}</AvatarFallback></Avatar>
+            <Button variant="outline" size="icon" aria-label="Sign out" title="Sign out" onClick={logoutUser}>
+              <LogOut size={16} />
+            </Button>
+          </div>
+        </header>
+        <div className="content">{children}</div>
+      </main>
+    </div>
+  );
 }
