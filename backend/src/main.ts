@@ -33,7 +33,7 @@ async function bootstrap() {
   app.useGlobalFilters(new ApiExceptionFilter());
   const config = new DocumentBuilder().setTitle('EduPilot API').setDescription('Adaptive learning platform API').setVersion('1.0').addBearerAuth().build();
   SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, config));
-  const port = Number(process.env.API_PORT ?? 4000);
+  const port = Number(process.env.PORT ?? process.env.API_PORT ?? 4000);
   const host = process.env.API_HOST ?? '0.0.0.0';
   await app.listen(port, host);
   app.enableShutdownHooks();

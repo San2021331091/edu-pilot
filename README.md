@@ -38,9 +38,8 @@ Copy `.env.example` to `.env`. Configure the database connection, JWT secrets, a
 DB_URL=postgresql://edupilot:edupilot@localhost:5432/edupilot?schema=public
 JWT_ACCESS_SECRET=<generate-a-long-random-secret>
 JWT_REFRESH_SECRET=<generate-a-different-long-random-secret>
-DEMO_PASSWORD=2
 DEFAULT_ADMIN_EMAIL=admin@edupilot.demo
-DEFAULT_ADMIN_PASSWORD=2
+DEFAULT_ADMIN_PASSWORD=omBGBsIoDEsnq6TkTsV3jpPL!a1
 ```
 
 For the isolated local hackathon demo, the seeded administrator signs in with:
@@ -81,6 +80,12 @@ npm run dev
 - API: <http://localhost:4000>
 - Swagger documentation: <http://localhost:4000/api/docs>
 
+### Deploy frontend and backend together on Vercel
+
+The root `vercel.json` routes the Next.js frontend, NestJS API, and Socket.IO endpoint through one Vercel deployment URL. In the Vercel project settings, choose **Services** as the framework and keep the repository root as the project root. Add the backend environment variables from `.env.example` to the Vercel project and set `NEXT_PUBLIC_API_URL` to `/api/v1`. Set `FRONTEND_ORIGIN` to the deployed Vercel origin. Vercel provides `PORT` to the backend service.
+
+The existing `npm run dev` command still starts the frontend on port 3000 and the API on port 4000. Set `NEXT_PUBLIC_API_URL=/api/v1` when running `vercel dev` from the repository root to exercise Vercel's shared-origin routing locally.
+
 ## Demo accounts
 
 The seed script creates these accounts:
@@ -107,8 +112,7 @@ Core learning workflows run without external AI providers. Set provider credenti
 
 | Feature | Environment variables |
 | --- | --- |
-| AI tutoring and course/question generation | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` |
-| Topic explanations | `FREEMODEL_API_KEY` |
+| AI tutoring, topic explanations, and course/question generation | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` |
 | Live voice agent | `CARTESIA_API_KEY`; optional `FISH_API_KEY` fallback |
 | Lesson image/video generation | `MAGICHOUR_AI_API_KEY` |
 | Generated course cover images | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` |

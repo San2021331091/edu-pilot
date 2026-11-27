@@ -398,10 +398,10 @@ export class AiService {
       { role: 'user', content: `Topic: ${topic.title}\nCourse: ${topic.course.title}\nReading level: ${input.readingLevel ?? 'intermediate'}\nMaterial:\n${material}` },
     ];
     try {
-      const result = await this.requestFreemodelExplanation(messages, user.id);
-      return { ...ExplanationSchema.parse(result), source: 'freemodel', label: 'Freemodel · Claude Opus 4.6' };
+      const result = await this.request(messages, user.id, 'explanation');
+      return { ...ExplanationSchema.parse(result), source: 'openrouter', label: 'EduPilot AI' };
     } catch (error) {
-      this.logger.warn(`Freemodel explanation unavailable: ${error instanceof Error ? error.message : 'provider failure'}`);
+      this.logger.warn(`OpenRouter explanation unavailable: ${error instanceof Error ? error.message : 'provider failure'}`);
       return { ...fallback, source: 'fallback', label: 'Study guide from course material' };
     }
   }
@@ -620,53 +620,6 @@ export class AiService {
       throw new BadGatewayException(providerMessage || `Magic Hour returned HTTP ${response.status}.`);
     }
     return payload;
-  }
-
-  private async requestFreemodelExplanation(messages: ChatMessage[], userId: string): Promise<unknown> {
-    const key = process.env.FREEMODEL_API_KEY;
-    const model = process.env.FREEMODEL_MODEL ?? 'claude opus 4.6';
-    if (!key) {
-      await this.recordUsage(userId, 'explanation', model, 'unconfigured', 0);
-      throw new Error('Freemodel is not configured.');
-    }
-
-    const started = Date.now();
-    let outcome = 'provider_error';
-    try {
-      const response = await fetch('https://freemodel.in/v1/chat/completions', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model, messages, temperature: 0.3, max_tokens: 1500 }),
-        signal: AbortSignal.timeout(20000),
-      });
-      if (!response.ok) {
-        outcome = `http_${response.status}`;
-        throw new Error(`Freemodel returned HTTP ${response.status}.`);
-      }
-
-      const payload = await response.json() as { choices?: Array<{ message?: { content?: unknown } }> };
-      const content = payload.choices?.[0]?.message?.content;
-      if (typeof content !== 'string' || content.length > 12000) {
-        outcome = 'invalid_response';
-        throw new Error('Freemodel returned no usable explanation.');
-      }
-      const json = content.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
-      let result: unknown;
-      try { result = JSON.parse(json) as unknown; }
-      catch {
-        outcome = 'invalid_json';
-        throw new Error('Freemodel returned invalid JSON.');
-      }
-      outcome = 'success';
-      return result;
-    } catch (error) {
-      if (outcome === 'provider_error') {
-        outcome = error instanceof Error && error.name === 'TimeoutError' ? 'timeout' : 'request_error';
-      }
-      throw error;
-    } finally {
-      await this.recordUsage(userId, 'explanation', model, outcome, Date.now() - started);
-    }
   }
 
   async questionDrafts(user: AuthUser, input: { lessonId: string; count: number; difficulty?: string }) {
