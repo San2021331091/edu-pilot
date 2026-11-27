@@ -55,3 +55,6 @@ dist/
 # Lockfiles (optional if you want to keep them, but usually commit)
 # package-lock.json
 # yarn.lock
+
+# html
+technology.html

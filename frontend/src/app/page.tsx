@@ -419,7 +419,7 @@ export default function HomePage() {
           <Link href="#top" className="landing-brand"><span className="landing-brand-mark"><GraduationCap size={22} /></span><span>Edu<span>Pilot</span></span></Link>
           <p>Learn. Practice. Grow.<br />A clearer path to your next step.</p>
         </div>
-        <div className="landing-footer-column"><strong>Explore</strong><a href="#courses">Courses</a><a href="#how-it-works">How it works</a><a href="#for-teachers">For teachers</a></div>
+        <div className="landing-footer-column"><strong>Explore</strong><a href="#courses">Courses</a><a href="#how-it-works">How it works</a><a href="#for-teachers">For teachers</a><a href="/technology.html">Technology</a></div>
         <div className="landing-footer-column"><strong>Your account</strong><Link href="/login">Sign in</Link><Link href="/register">Create account</Link><Link href="/help">Help center</Link></div>
         <div className="landing-footer-note"><span className="landing-footer-spark"><Sparkles size={18} /></span><strong>A little progress, every day.</strong><p>Keep curious. Keep going.</p></div>
       </div>

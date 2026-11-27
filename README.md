@@ -1,71 +1,154 @@
 # EduPilot
 
-EduPilot is a cross-subject adaptive education platform for foundational through advanced learning. Students enroll in courses, build understanding from lessons, track topic mastery, get explainable study plans, and collaborate in versioned study rooms. Teachers can author courses for their subject and level or use AI to draft new course material.
+EduPilot is an adaptive learning platform for students and teachers. Students can explore courses, practice with lessons and quizzes, track topic mastery, and follow explainable study plans. Teachers can author and publish course content, review AI-assisted drafts, and support learners in collaborative study rooms.
 
-## Hackathon use case
+## Features
 
-The hackathon demo follows a learner preparing for a foundational math assessment who has only 30 minutes to study. A short diagnostic shows uneven understanding: fractions at 35%, linear equations at 82%, and proportional reasoning at 48%. EduPilot uses those saved results to prioritize a weak prerequisite, fit a feasible set of activities into the learner's time, and explain why each activity was selected. This math course is a concrete demo scenario, not a subject restriction: teachers can author courses across subjects, and AI course generation supports beginner, intermediate, and advanced levels. The learner can practice a practical application of ratios while a teacher reviews progress and helps in a live study room.
+- **Personalized learning:** Diagnostic results and quiz performance inform learner mastery and time-bounded study plans.
+- **Explainable recommendations:** The deterministic planner prioritizes activities and explains its selections.
+- **Courses and assessments:** Students enroll in published courses, study lessons, and complete quizzes. Teachers author courses and manage question banks.
+- **AI-assisted tools:** Optional AI services support tutoring, teacher authoring, voice interaction, and lesson media generation.
+- **Live study rooms:** Students and teachers can collaborate using versioned shared work, persisted chat, and browser-based audio/video calls.
+- **Role-based access:** Student, teacher, and admin experiences are protected by authenticated API access.
 
-This scenario connects the product's two competition challenges to a student need: the deterministic planner makes and explains a constrained learning decision (A02), and the versioned study room synchronizes shared work between classmates without losing newer updates (A01). The mastery values shown on the public page are seeded demo evidence, not population statistics. Quiz submissions create and update the learner's persisted mastery evidence.
+## Technology
+
+| Area | Technologies |
+| --- | --- |
+| Frontend | Next.js, React, TypeScript, Redux Toolkit, RTK Query |
+| Backend | NestJS, Node.js, REST APIs |
+| Database | PostgreSQL, Prisma |
+| Real-time collaboration | Socket.IO, WebRTC |
+| Forms and validation | React Hook Form, Zod, class-validator |
+| Visualization | Recharts |
 
 ## Requirements
 
 - Node.js 20.9 or newer
-- PostgreSQL 16 or newer (or Docker Compose)
 - npm 10 or newer
+- PostgreSQL 16 or newer, or Docker Compose
 
-## Local setup
+## Getting started
 
-1. Copy `.env.example` to `.env` and set `DB_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and private demo/admin passwords. Set `IMGBB_API_KEY` for profile photo uploads. The student voice agent needs `OPENROUTER_API_KEY`, an explicit `OPENROUTER_MODEL`, and `CARTESIA_API_KEY`; all provider keys stay on the backend. Fish Audio can be configured with `FISH_API_KEY` as the speech-generation fallback.
-2. Start PostgreSQL with `docker compose up -d postgres`, or use your own PostgreSQL database.
-3. Install and initialize the app:
+### 1. Configure the environment
 
-   ```sh
-   npm install
-   npm run db:generate
-   npm run db:migrate
-   npm run db:seed
-   npm run dev
-   ```
+Copy `.env.example` to `.env`. Configure the database connection, JWT secrets, and private demo account passwords before seeding:
 
-4. Open <http://localhost:3000>. The API and Swagger docs are at <http://localhost:4000/api/docs>.
+```env
+DB_URL=postgresql://edupilot:edupilot@localhost:5432/edupilot?schema=public
+JWT_ACCESS_SECRET=<generate-a-long-random-secret>
+JWT_REFRESH_SECRET=<generate-a-different-long-random-secret>
+DEMO_PASSWORD=<set-a-private-demo-password>
+DEFAULT_ADMIN_EMAIL=admin@edupilot.demo
+DEFAULT_ADMIN_PASSWORD=<set-a-private-admin-password>
+```
 
-The seed command creates demo users at `student@edupilot.demo`, `teacher@edupilot.demo`, and `admin@edupilot.demo` (or `DEFAULT_ADMIN_EMAIL` if set). Student and teacher passwords use local `DEMO_PASSWORD`; the admin uses `DEFAULT_ADMIN_PASSWORD` or falls back to `DEMO_PASSWORD`. Keep both passwords private. The seeded student starts with the specification’s 35%, 82%, and 48% mastery scenario so the time and prerequisite constraints can be demonstrated; subsequent mastery is recalculated from persisted quiz answers.
+The seeded administrator signs in with:
 
-## Workflows
+- **Email:** `DEFAULT_ADMIN_EMAIL` (defaults to `admin@edupilot.demo`)
+- **Password:** the private value configured in `DEFAULT_ADMIN_PASSWORD`
 
-- **Student:** browse and enroll in published courses, chat with the AI tutor in general mode or with enrolled course context, take quizzes, review results and mastery, generate a time-bounded study plan, update plan-item status, create/join study rooms.
-- **Teacher:** generate original course drafts with DeepSeek, generate question drafts from published lessons, review and approve questions, create quizzes from those AI questions, publish courses, and view course analytics. Each randomized quiz attempt stores its own question selection for consistent grading.
-- **Admin:** sign in as `admin@edupilot.demo` (or the configured `DEFAULT_ADMIN_EMAIL`), manage student/teacher/admin roles, and inspect platform audit activity through protected admin pages.
-- **Profiles and signup:** register as a student or teacher, add an optional profile photo, and edit your name, email, and photo later from **My profile**. Profile photos are stored by ImgBB through the API; the ImgBB key stays on the server.
-- **Study rooms:** shared updates carry a monotonically increasing version, are checked against the submitted expected version, and are stored in PostgreSQL before they are broadcast. Text chat is persisted and delivered live to room members. Audio and video use browser WebRTC peer-to-peer media; authenticated Socket.IO relays only call invitations and SDP/ICE signaling. Calls use STUN for direct connectivity and require a secure context (localhost or HTTPS) plus microphone/camera permission. A TURN relay may be needed on restrictive networks.
-- **AI:** OpenRouter is backend-only. The configured `OPENROUTER_MODEL` is used as-is; there is no automatic paid-model fallback. Set `AI_FREE_ONLY=true` to allow only an exact `deepseek/...` model that OpenRouter's live model list confirms has zero prompt, completion, and request price. `openrouter/free` is rejected in this mode because its model/provider can change. `AI_FREE_ONLY=false` permits the explicitly configured model, which may be paid. Teachers can generate course outlines and lessons, then generate question banks from published lessons. The student AI Chat is conversational and can use published material from an enrolled course. Topic explanations use Freemodel's `claude opus 4.6` model when `FREEMODEL_API_KEY` is configured. Chat transcripts stay in the browser session; only AI usage metadata is saved. Planner decisions remain deterministic.
-- **Live voice agent:** students can open **Live Chat With AI** from AI Studio, stream microphone audio to Cartesia for live transcription, receive answers from the configured OpenRouter model, and hear replies through the Three.js avatar. Cartesia uses the Corey supportive young-adult voice for speech generation; if Cartesia TTS fails, Fish Audio is tried as a fallback. `CARTESIA_API_KEY` and the optional `FISH_API_KEY` stay server-side. The frontend receives a short-lived, STT-only Cartesia token for its live WebSocket. `CARTESIA_STT_MODEL`, `CARTESIA_TTS_MODEL`, `CARTESIA_TTS_VOICE_ID`, and `FISH_MODEL` can override the defaults. The optional rigged avatar URL is `NEXT_PUBLIC_AI_AVATAR_GLB_URL`; without one, the supplied sprite animation is used to move the mouth during speech.
-- **Learning media:** students and teachers can generate one lesson-bound image or a short silent teaching clip through Magic Hour. The backend builds prompts only from published EduPilot lesson content, verifies course access, keeps the Magic Hour key server-side, limits generation rate, and stores project ownership/status. Generation spends Magic Hour account credits; the UI shows the charge or estimate returned by the provider.
-- **Homepage artwork:** five hero carousel banners were generated with Cloudflare Workers AI (`@cf/black-forest-labs/flux-1-schnell`) and are served as local JPEGs from `frontend/public/images/hero-carousel/`. Published course covers are generated on demand by the backend, which keeps Cloudflare credentials private and caches generated images. Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in `.env` to enable generation; the API token needs Workers AI permission.
+Set `DEFAULT_ADMIN_PASSWORD` before running the seed command. If it is left blank, the seed script uses `DEMO_PASSWORD` for the administrator. The student and teacher demo accounts also use `DEMO_PASSWORD`. Do not put real passwords, API keys, or other secrets in this README or source control.
 
-## Hackathon demo walkthrough
+### 2. Start PostgreSQL
 
-1. Start the app and seed the database using the setup steps above. Sign in as `student@edupilot.demo` with `DEMO_PASSWORD`, or as the default administrator using `DEFAULT_ADMIN_EMAIL` and `DEFAULT_ADMIN_PASSWORD`.
-2. On the student dashboard, inspect the seeded mastery evidence and generate a 30-minute plan. Open the study plan to see the ranking evidence, prerequisite handling, and any activity deferred by the time limit.
-3. Open the recommended lesson, then try the course's **Starting point check** quiz. Its submitted answers are persisted and update mastery, so a newly generated plan can respond to the learner's latest evidence. The course also includes a grocery unit-price lesson that applies proportional reasoning to an everyday choice.
-4. Open **Study rooms** in two authorized browser sessions and join **Foundations study room**. Update its shared activity or notes in one session and observe the saved version arrive in the other. Reconnecting reloads the current server snapshot; a stale update is rejected so it cannot replace newer room state.
-5. Sign in as `teacher@edupilot.demo` to show course authoring, teacher-reviewed question drafts, and course progress. Use the local `DEMO_PASSWORD`.
+To run the repository's local PostgreSQL container:
 
-Use the local seed output for credentials during a presentation; never put the generated password or a real secret in slides, source control, or a public demo description.
+```sh
+docker compose up -d postgres
+```
 
-## API and architecture
+The Compose configuration creates a local database named `edupilot` with the development user `edupilot`. For any non-local environment, use your own database and credentials.
 
-The NestJS API owns auth, role checks, resource ownership, persistence, quiz scoring, mastery calculation, recommendation ranking, and real-time room authorization. PostgreSQL is accessed through Prisma. The Next.js frontend uses Redux Toolkit and RTK Query for shared API data, React Hook Form and Zod for forms, Socket.IO for live room state, and Recharts for progress visualization.
+### 3. Install, migrate, and seed
 
-The planner scores topics using mastery deficit, recent accuracy, prerequisite readiness, activity duration, and recency. It chooses a feasible ordered subset within the student's available minutes and returns reasons/evidence with deferred activities. A room update with a stale expected version is rejected with HTTP 409; clients reconcile by fetching the current server snapshot.
+From the repository root:
 
-The student voice-agent API routes include `POST /api/v1/ai/voice/stt-token` for a short-lived Cartesia live-STT token, `POST /api/v1/ai/voice/transcribe` for batch transcription, `POST /api/v1/ai/voice/chat`, and `POST /api/v1/ai/voice/speak`. Each route requires a student access token. Batch transcription accepts multipart audio field `audio` (up to 25 MB); text/chat history stays in the browser, and speech returns audio bytes (Cartesia WAV or Fish MP3 fallback). See Cartesia's current [realtime STT](https://docs.cartesia.ai/api-reference/stt/turns/websocket), [access-token](https://docs.cartesia.ai/api-reference/auth/access-token), [TTS](https://docs.cartesia.ai/api-reference/tts/bytes), and [voice selection](https://www.cartesia.ai/migrate/rime) docs for provider setup. OpenRouter free-only mode checks the model's live [model pricing data](https://openrouter.ai/docs/api/api-reference/models/get-models) before sending student text.
+```sh
+npm install
+npm run db:generate
+npm run db:migrate
+npm run db:seed
+```
 
-## Environment
+### 4. Start the application
 
-See `.env.example`. `DB_URL` is the required database connection. Add a private `OPENROUTER_API_KEY` to enable DeepSeek course generation, question drafting, and chat; add `FREEMODEL_API_KEY` for topic explanations; add `MAGICHOUR_AI_API_KEY` for lesson-bound image and video generation. Do not commit `.env` or real credentials. Set `FRONTEND_ORIGIN` to the deployed frontend origin before deployment. Use HTTPS, secure cookies, a strong JWT secret, and production database migrations in hosted environments.
+```sh
+npm run dev
+```
 
-## Current implementation scope
+- Web application: <http://localhost:3000>
+- API: <http://localhost:4000>
+- Swagger documentation: <http://localhost:4000/api/docs>
 
-This repository is designed to run locally with seeded demonstration data. It includes the core student learning path, teacher content authoring, deterministic planning, and persistent real-time rooms. Deployment infrastructure, production identity federation, and a full administrative console require environment-specific configuration and are not claimed as completed here.
+## Demo accounts
+
+The seed script creates these accounts:
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Student | `student@edupilot.demo` | `DEMO_PASSWORD` from `.env` |
+| Teacher | `teacher@edupilot.demo` | `DEMO_PASSWORD` from `.env` |
+| Admin | `DEFAULT_ADMIN_EMAIL` (default: `admin@edupilot.demo`) | `DEFAULT_ADMIN_PASSWORD` from `.env` |
+
+For a local demo, use private values in `.env`; do not commit them or share them in public materials. The seed data includes a math course, a study room, and example mastery levels for the student. Quiz submissions update persisted mastery evidence.
+
+## Main workflows
+
+- **Students:** Browse and enroll in published courses, study lessons, take quizzes, review mastery, create time-bounded study plans, and join study rooms.
+- **Teachers:** Create and publish courses, generate optional AI drafts, review question banks, and view course analytics.
+- **Administrators:** Manage account roles and review platform audit activity.
+- **Profiles:** Register as a student or teacher, edit profile details, and optionally upload a profile photo.
+- **Study rooms:** Collaborate on shared notes and activities, use persisted text chat, or start a browser-based audio/video call.
+
+## Optional integrations
+
+Core learning workflows run without external AI providers. Set provider credentials in the backend `.env` only when enabling the corresponding features:
+
+| Feature | Environment variables |
+| --- | --- |
+| AI tutoring and course/question generation | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` |
+| Topic explanations | `FREEMODEL_API_KEY` |
+| Live voice agent | `CARTESIA_API_KEY`; optional `FISH_API_KEY` fallback |
+| Lesson image/video generation | `MAGICHOUR_AI_API_KEY` |
+| Generated course cover images | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` |
+| Profile photo uploads | `IMGBB_API_KEY` |
+
+AI provider keys remain server-side. The planner is deterministic and does not rely on an AI response. `AI_FREE_ONLY=true` restricts OpenRouter requests according to the model-pricing check described in the environment configuration and backend implementation; otherwise the explicitly configured model may be paid.
+
+Study room audio/video uses WebRTC peer-to-peer media. Calls require a secure browser context (localhost or HTTPS) and microphone/camera permission. STUN is used for direct connectivity; some networks may require a TURN relay.
+
+## Development commands
+
+Run these commands from the repository root:
+
+```sh
+npm run lint
+npm run build
+npm run db:generate
+npm run db:migrate
+npm run db:seed
+```
+
+The backend test suite can be run with:
+
+```sh
+npm test --workspace backend
+```
+
+## Architecture notes
+
+The NestJS API owns authentication, role checks, resource access, persistence, quiz scoring, mastery calculation, recommendation ranking, and study-room authorization. Prisma provides typed access to PostgreSQL. The Next.js frontend uses Redux Toolkit and RTK Query for shared API state.
+
+The planner ranks activities using factors such as mastery deficit, recent accuracy, prerequisite readiness, duration, and recency. It selects a feasible ordered set within the learner's available time and returns reasons for selected or deferred activities. Study-room updates include an expected version; stale updates are rejected so they cannot overwrite newer saved state.
+
+## Security
+
+- Keep `.env` files and all provider credentials out of source control.
+- Use strong, unique JWT secrets and admin/demo passwords.
+- Set `FRONTEND_ORIGIN` to the deployed frontend origin when deploying.
+- Use HTTPS, secure cookies, a production database, and deployment-specific secrets in hosted environments.
+
+## Project scope
+
+EduPilot includes the core student learning path, teacher content authoring, deterministic planning, and persistent real-time study rooms. Production deployment infrastructure, identity federation, and a full administrative console require environment-specific configuration and are outside the current implementation scope.
