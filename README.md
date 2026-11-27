@@ -38,8 +38,8 @@ Copy `.env.example` to `.env`. Configure the database connection, JWT secrets, a
 DB_URL=postgresql://edupilot:edupilot@localhost:5432/edupilot?schema=public
 JWT_ACCESS_SECRET=<generate-a-long-random-secret>
 JWT_REFRESH_SECRET=<generate-a-different-long-random-secret>
-DEFAULT_ADMIN_EMAIL=admin@edupilot.demo
-DEFAULT_ADMIN_PASSWORD=omBGBsIoDEsnq6TkTsV3jpPL!a1
+DEFAULT_ADMIN_EMAIL=
+DEFAULT_ADMIN_PASSWORD=
 ```
 
 For the isolated local hackathon demo, the seeded administrator signs in with:
