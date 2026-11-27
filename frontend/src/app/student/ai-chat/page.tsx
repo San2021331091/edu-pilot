@@ -22,7 +22,7 @@ const suggestions = [
 ];
 
 function TutorChat() {
-  const courses = useCoursesQuery({ page: 1, limit: 100 });
+  const courses = useCoursesQuery({ page: 1, limit: 50 });
   const [sendMessage, sendState] = useTutorChatMutation();
   const [courseId, setCourseId] = useState('');
   const [lessonContextId, setLessonContextId] = useState('');

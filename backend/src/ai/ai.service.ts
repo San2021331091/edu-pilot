@@ -510,7 +510,7 @@ export class AiService {
             aspect_ratio: '16:9',
             model,
             resolution: '480p',
-            audio: false,
+            audio: true,
             style: { prompt },
           });
       const parsed = MagicHourCreateSchema.safeParse(providerResult);

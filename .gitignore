@@ -56,5 +56,7 @@ dist/
 # package-lock.json
 # yarn.lock
 
-# html
+# html ,pdf,.py
 technology.html
+*.pdf
+*.py

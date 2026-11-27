@@ -38,17 +38,17 @@ Copy `.env.example` to `.env`. Configure the database connection, JWT secrets, a
 DB_URL=postgresql://edupilot:edupilot@localhost:5432/edupilot?schema=public
 JWT_ACCESS_SECRET=<generate-a-long-random-secret>
 JWT_REFRESH_SECRET=<generate-a-different-long-random-secret>
-DEMO_PASSWORD=<set-a-private-demo-password>
+DEMO_PASSWORD=2
 DEFAULT_ADMIN_EMAIL=admin@edupilot.demo
-DEFAULT_ADMIN_PASSWORD=<set-a-private-admin-password>
+DEFAULT_ADMIN_PASSWORD=2
 ```
 
-The seeded administrator signs in with:
+For the isolated local hackathon demo, the seeded administrator signs in with:
 
 - **Email:** `DEFAULT_ADMIN_EMAIL` (defaults to `admin@edupilot.demo`)
-- **Password:** the private value configured in `DEFAULT_ADMIN_PASSWORD`
+- **Password:** `2` (demo-only)
 
-Set `DEFAULT_ADMIN_PASSWORD` before running the seed command. If it is left blank, the seed script uses `DEMO_PASSWORD` for the administrator. The student and teacher demo accounts also use `DEMO_PASSWORD`. Do not put real passwords, API keys, or other secrets in this README or source control.
+The student and teacher demo accounts also use the demo password `2`. These intentionally fake credentials are only for an isolated local demo. Never reuse them on a shared or deployed environment; replace them with strong, private values before exposing the app to a network. If `DEFAULT_ADMIN_PASSWORD` is left blank, the seed script uses `DEMO_PASSWORD` for the administrator.
 
 ### 2. Start PostgreSQL
 
@@ -87,11 +87,11 @@ The seed script creates these accounts:
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Student | `student@edupilot.demo` | `DEMO_PASSWORD` from `.env` |
-| Teacher | `teacher@edupilot.demo` | `DEMO_PASSWORD` from `.env` |
-| Admin | `DEFAULT_ADMIN_EMAIL` (default: `admin@edupilot.demo`) | `DEFAULT_ADMIN_PASSWORD` from `.env` |
+| Student | `student@edupilot.demo` | `2` (local demo only) |
+| Teacher | `teacher@edupilot.demo` | `2` (local demo only) |
+| Admin | `admin@edupilot.demo` | `2` (local demo only) |
 
-For a local demo, use private values in `.env`; do not commit them or share them in public materials. The seed data includes a math course, a study room, and example mastery levels for the student. Quiz submissions update persisted mastery evidence.
+These public demo credentials are not secure and must not be used outside an isolated local demo. The seed data includes a math course, a study room, and example mastery levels for the student. Quiz submissions update persisted mastery evidence.
 
 ## Main workflows
 

@@ -76,7 +76,7 @@ function MediaProjectCard({ project }: { project: LearningMedia }) {
 
 function MediaStudio() {
   const user = useAppSelector((state) => state.auth.user);
-  const courses = useCoursesQuery({ page: 1, limit: 100 });
+  const courses = useCoursesQuery({ page: 1, limit: 50 });
   const media = useLearningMediaQuery();
   const [createMedia, createState] = useCreateLearningMediaMutation();
   const [courseId, setCourseId] = useState('');
