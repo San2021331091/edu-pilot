@@ -1,10 +1,11 @@
 import { Type } from 'class-transformer';
-import { IsEmail, IsInt, IsOptional, IsString, Max, Min, MinLength } from 'class-validator';
+import { IsEmail, IsIn, IsInt, IsOptional, IsString, Max, Min, MinLength } from 'class-validator';
 
 export class RegisterDto {
   @IsString() @MinLength(2) name!: string;
   @IsEmail() email!: string;
   @IsString() @MinLength(10) password!: string;
+  @IsOptional() @IsIn(['STUDENT', 'TEACHER']) role?: 'STUDENT' | 'TEACHER';
 }
 
 export class LoginDto {

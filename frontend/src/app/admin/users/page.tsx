@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Search, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { AppShell } from '@/components/navigation/app-shell';
-import { Avatar, AvatarFallback, Button, Card, EmptyState, ErrorState, Input, LoadingState, PageHeader, Select, StatusBadge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui';
+import { Avatar, AvatarFallback, AvatarImage, Button, Card, EmptyState, ErrorState, Input, LoadingState, PageHeader, Select, StatusBadge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui';
 import { useAdminUsersQuery, useChangeUserRoleMutation } from '@/store/api';
 import { useAppSelector } from '@/store/hooks';
 import { errorMessage, formatDate, formatRole, initials } from '@/lib/utils';
@@ -61,7 +61,7 @@ export default function AdminUsersPage() {
                   <TableRow key={user.id}>
                     <TableCell>
                       <div className="flex items-center gap-2.5">
-                        <Avatar className="size-7 text-[11px]"><AvatarFallback>{initials(user.name)}</AvatarFallback></Avatar>
+                        <Avatar className="size-7 text-[11px]"><AvatarImage src={user.avatarUrl ?? undefined} alt="" /><AvatarFallback>{initials(user.name)}</AvatarFallback></Avatar>
                         <div className="min-w-0">
                           <b>{user.name}</b>
                           <span className="section-caption block">{user.email}</span>

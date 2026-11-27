@@ -10,8 +10,9 @@ const authSlice = createSlice({
     setSession(state, action: PayloadAction<AuthSession>) { state.status = 'authenticated'; state.user = action.payload.user; state.accessToken = action.payload.accessToken; },
     clearSession(state) { state.status = 'guest'; state.user = null; state.accessToken = null; },
     setGuest(state) { state.status = 'guest'; state.user = null; state.accessToken = null; },
+    updateUser(state, action: PayloadAction<Partial<User>>) { if (state.user) state.user = { ...state.user, ...action.payload }; },
   },
 });
 
-export const { setSession, clearSession, setGuest } = authSlice.actions;
+export const { setSession, clearSession, setGuest, updateUser } = authSlice.actions;
 export default authSlice.reducer;

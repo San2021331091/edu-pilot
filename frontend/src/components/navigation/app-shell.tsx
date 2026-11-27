@@ -5,10 +5,10 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
   Activity, BookOpen, ChartNoAxesCombined, CircleHelp, ClipboardList,
-  GraduationCap, Image, LayoutDashboard, LogOut, Menu, MessageCircle, ShieldCheck, Users, X,
+  GraduationCap, Image, LayoutDashboard, LogOut, Menu, MessageCircle, ShieldCheck, UserRound, Users, X,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Avatar, AvatarFallback, Button, LoadingState } from '@/components/ui';
+import { Avatar, AvatarFallback, AvatarImage, Button, LoadingState } from '@/components/ui';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { useLogoutMutation } from '@/store/api';
 import { clearSession } from '@/store/auth-slice';
@@ -68,8 +68,12 @@ function Sidebar({ mobile = false, close }: { mobile?: boolean; close?: () => vo
           <CircleHelp size={17} strokeWidth={1.8} />
           Help center
         </Link>
+        <Link className={`nav-link${pathname === '/profile' ? ' active' : ''}`} href="/profile" onClick={close}>
+          <UserRound size={17} strokeWidth={1.8} />
+          My profile
+        </Link>
         <div className="profile-mini">
-          <Avatar className="size-8 text-[11px]"><AvatarFallback>{initials(user.name)}</AvatarFallback></Avatar>
+          <Avatar className="size-8 text-[11px]"><AvatarImage src={user.avatarUrl ?? undefined} alt="" /><AvatarFallback>{initials(user.name)}</AvatarFallback></Avatar>
           <div className="min-w-0 flex-1">
             <div className="profile-name truncate">{user.name}</div>
             <div className="profile-role">{formatRole(user.role)}</div>
@@ -119,6 +123,8 @@ export function AppShell({ children, roles }: { children: React.ReactNode; roles
   const title =
     pathname === '/help'
       ? 'Help center'
+      : pathname === '/profile'
+        ? 'My profile'
       : [...sections[user.role]].find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))?.title ?? 'EduPilot';
 
   const logoutUser = async () => {
@@ -152,7 +158,9 @@ export function AppShell({ children, roles }: { children: React.ReactNode; roles
           </div>
           <div className="top-right">
             <span className="topbar-greeting">Good to see you, {user.name.split(' ')[0]}</span>
-            <Avatar className="size-7.5 text-[11px]"><AvatarFallback>{initials(user.name)}</AvatarFallback></Avatar>
+            <Link href="/profile" aria-label="Open your profile" title="Open your profile" className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500">
+              <Avatar className="size-8 text-[11px]"><AvatarImage src={user.avatarUrl ?? undefined} alt="" /><AvatarFallback>{initials(user.name)}</AvatarFallback></Avatar>
+            </Link>
             <Button variant="outline" size="icon" aria-label="Sign out" title="Sign out" onClick={logoutUser}>
               <LogOut size={16} />
             </Button>

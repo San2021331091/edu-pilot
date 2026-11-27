@@ -16,7 +16,7 @@ This scenario connects the product's two competition challenges to a student nee
 
 ## Local setup
 
-1. Copy `.env.example` to `.env` and set `DB_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and a private `DEMO_PASSWORD`. OpenRouter is optional; the deterministic study planner works without it.
+1. Copy `.env.example` to `.env` and set `DB_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and private demo/admin passwords. Set `IMGBB_API_KEY` to enable profile photo uploads; OpenRouter is optional.
 2. Start PostgreSQL with `docker compose up -d postgres`, or use your own PostgreSQL database.
 3. Install and initialize the app:
 
@@ -30,13 +30,14 @@ This scenario connects the product's two competition challenges to a student nee
 
 4. Open <http://localhost:3000>. The API and Swagger docs are at <http://localhost:4000/api/docs>.
 
-The seed command creates demo users at `student@edupilot.demo`, `teacher@edupilot.demo`, and `admin@edupilot.demo`. Each seed run sets their password from local `DEMO_PASSWORD` (or generates one and prints it); rerunning the seed updates those demo account password hashes. Passwords are never stored in the repository. The seeded student starts with the specification’s 35%, 82%, and 48% mastery scenario so the time and prerequisite constraints can be demonstrated; subsequent mastery is recalculated from persisted quiz answers.
+The seed command creates demo users at `student@edupilot.demo`, `teacher@edupilot.demo`, and `admin@edupilot.demo` (or `DEFAULT_ADMIN_EMAIL` if set). Student and teacher passwords use local `DEMO_PASSWORD`; the admin uses `DEFAULT_ADMIN_PASSWORD` or falls back to `DEMO_PASSWORD`. Keep both passwords private. The seeded student starts with the specification’s 35%, 82%, and 48% mastery scenario so the time and prerequisite constraints can be demonstrated; subsequent mastery is recalculated from persisted quiz answers.
 
 ## Workflows
 
 - **Student:** browse and enroll in published courses, chat with the AI tutor in general mode or with enrolled course context, take quizzes, review results and mastery, generate a time-bounded study plan, update plan-item status, create/join study rooms.
 - **Teacher:** generate original course drafts with DeepSeek, generate question drafts from published lessons, review and approve questions, create quizzes from those AI questions, publish courses, and view course analytics. Each randomized quiz attempt stores its own question selection for consistent grading.
-- **Admin:** inspect users and platform audit activity through protected admin endpoints.
+- **Admin:** sign in as `admin@edupilot.demo` (or the configured `DEFAULT_ADMIN_EMAIL`), manage student/teacher/admin roles, and inspect platform audit activity through protected admin pages.
+- **Profiles and signup:** register as a student or teacher, add an optional profile photo, and edit your name, email, and photo later from **My profile**. Profile photos are stored by ImgBB through the API; the ImgBB key stays on the server.
 - **Study rooms:** shared updates carry a monotonically increasing version, are checked against the submitted expected version, and are stored in PostgreSQL before they are broadcast. Text chat is persisted and delivered live to room members. Audio and video use browser WebRTC peer-to-peer media; authenticated Socket.IO relays only call invitations and SDP/ICE signaling. Calls use STUN for direct connectivity and require a secure context (localhost or HTTPS) plus microphone/camera permission. A TURN relay may be needed on restrictive networks.
 - **AI:** OpenRouter is backend-only. The default model is DeepSeek V4 Flash Latest (`~deepseek/deepseek-v4-flash-latest`); set `OPENROUTER_MODEL` to another model ID if desired. Teachers can generate course outlines and lessons, then generate question banks from published lessons. DeepSeek output is schema-validated, quiz questions require teacher approval, and each attempt draws a random subset from the approved AI pool. The student AI Chat is conversational and can use published material from an enrolled course. Topic explanations use Freemodel's `claude opus 4.6` model when `FREEMODEL_API_KEY` is configured. Chat transcripts stay in the browser session; only AI usage metadata is saved. Planner decisions remain deterministic.
 - **Learning media:** students and teachers can generate one lesson-bound image or a short silent teaching clip through Magic Hour. The backend builds prompts only from published EduPilot lesson content, verifies course access, keeps the Magic Hour key server-side, limits generation rate, and stores project ownership/status. Generation spends Magic Hour account credits; the UI shows the charge or estimate returned by the provider.
@@ -44,11 +45,11 @@ The seed command creates demo users at `student@edupilot.demo`, `teacher@edupilo
 
 ## Hackathon demo walkthrough
 
-1. Start the app and seed the database using the setup steps above. Sign in as `student@edupilot.demo` with the local demo password printed by the seed command; the password is generated locally or supplied through `DEMO_PASSWORD` and is not committed.
+1. Start the app and seed the database using the setup steps above. Sign in as `student@edupilot.demo` with `DEMO_PASSWORD`, or as the default administrator using `DEFAULT_ADMIN_EMAIL` and `DEFAULT_ADMIN_PASSWORD`.
 2. On the student dashboard, inspect the seeded mastery evidence and generate a 30-minute plan. Open the study plan to see the ranking evidence, prerequisite handling, and any activity deferred by the time limit.
 3. Open the recommended lesson, then try the course's **Starting point check** quiz. Its submitted answers are persisted and update mastery, so a newly generated plan can respond to the learner's latest evidence. The course also includes a grocery unit-price lesson that applies proportional reasoning to an everyday choice.
 4. Open **Study rooms** in two authorized browser sessions and join **Foundations study room**. Update its shared activity or notes in one session and observe the saved version arrive in the other. Reconnecting reloads the current server snapshot; a stale update is rejected so it cannot replace newer room state.
-5. Sign in as `teacher@edupilot.demo` to show course authoring, teacher-reviewed question drafts, and course progress. Use the same locally generated demo password.
+5. Sign in as `teacher@edupilot.demo` to show course authoring, teacher-reviewed question drafts, and course progress. Use the local `DEMO_PASSWORD`.
 
 Use the local seed output for credentials during a presentation; never put the generated password or a real secret in slides, source control, or a public demo description.
 

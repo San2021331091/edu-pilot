@@ -12,7 +12,10 @@ async function main() {
   await prisma.studentProfile.upsert({ where: { userId: student.id }, update: {}, create: { userId: student.id, availableStudyMinutes: 30, learningPreferences: { explanationLevel: 'intermediate' } } });
   const teacher = await prisma.user.upsert({ where: { email: 'teacher@edupilot.demo' }, update: { passwordHash }, create: { name: 'Jordan Lee', email: 'teacher@edupilot.demo', passwordHash, role: 'TEACHER', teacherProfile: { create: { bio: 'Middle school mathematics teacher' } } } });
   await prisma.teacherProfile.upsert({ where: { userId: teacher.id }, update: {}, create: { userId: teacher.id, bio: 'Middle school mathematics teacher' } });
-  const admin = await prisma.user.upsert({ where: { email: 'admin@edupilot.demo' }, update: { passwordHash }, create: { name: 'EduPilot Admin', email: 'admin@edupilot.demo', passwordHash, role: 'ADMIN' } });
+  const adminEmail = (process.env.DEFAULT_ADMIN_EMAIL ?? 'admin@edupilot.demo').trim().toLowerCase();
+  const adminPassword = process.env.DEFAULT_ADMIN_PASSWORD?.trim() || demoPassword;
+  const adminPasswordHash = await bcrypt.hash(adminPassword, 12);
+  const admin = await prisma.user.upsert({ where: { email: adminEmail }, update: { name: 'EduPilot Admin', passwordHash: adminPasswordHash, role: 'ADMIN' }, create: { name: 'EduPilot Admin', email: adminEmail, passwordHash: adminPasswordHash, role: 'ADMIN' } });
 
   const course = await prisma.course.upsert({ where: { id: '00000000-0000-4000-8000-000000000001' }, update: { status: 'PUBLISHED' }, create: { id: '00000000-0000-4000-8000-000000000001', teacherId: teacher.id, title: 'Math foundations: numbers to proportions', description: 'A focused learning path that builds number sense, linear equations, and proportional reasoning.', status: 'PUBLISHED' } });
   await prisma.enrollment.upsert({ where: { courseId_studentId: { courseId: course.id, studentId: student.id } }, update: { status: 'ACTIVE' }, create: { courseId: course.id, studentId: student.id } });
@@ -97,8 +100,8 @@ async function main() {
   await prisma.studyRoomMembership.upsert({ where: { roomId_userId: { roomId: room.id, userId: student.id } }, update: { leftAt: null }, create: { roomId: room.id, userId: student.id } });
   await prisma.studyRoomMembership.upsert({ where: { roomId_userId: { roomId: room.id, userId: teacher.id } }, update: { leftAt: null }, create: { roomId: room.id, userId: teacher.id } });
 
-  console.log(`Seeded EduPilot demo. Student: student@edupilot.demo | Teacher: teacher@edupilot.demo | Admin: admin@edupilot.demo`);
-  console.log(`Local demo password (store privately): ${demoPassword}`);
+  console.log(`Seeded EduPilot demo. Student: student@edupilot.demo | Teacher: teacher@edupilot.demo | Admin: ${adminEmail}`);
+  console.log('Demo passwords are read from DEMO_PASSWORD; the admin can use DEFAULT_ADMIN_PASSWORD when configured.');
   console.log(`Demo course: ${course.title} | Quiz: ${quiz.title} | Study room: ${room.title} | Admin account id ready.`);
   void admin;
 }

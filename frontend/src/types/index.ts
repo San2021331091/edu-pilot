@@ -1,5 +1,5 @@
 export type Role = 'STUDENT' | 'TEACHER' | 'ADMIN';
-export type User = { id: string; name: string; email: string; role: Role };
+export type User = { id: string; name: string; email: string; role: Role; avatarUrl?: string | null };
 export type AuthSession = { user: User; accessToken: string };
 export type Course = { id: string; title: string; description: string; status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'; isAiGenerated?: boolean; teacher?: { id: string; name: string }; _count?: { enrollments: number; topics: number }; enrollments?: Array<{ id: string; status: string }> };
 export type PublicCourse = Pick<Course, 'id' | 'title' | 'description'> & { updatedAt: string; _count: { enrollments: number; topics: number } };

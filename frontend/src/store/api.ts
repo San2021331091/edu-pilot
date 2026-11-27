@@ -33,11 +33,14 @@ const baseQueryWithReauth: typeof rawBaseQuery = async (args, api, extraOptions)
 export const api = createApi({
   reducerPath: 'api', baseQuery: baseQueryWithReauth, tagTypes: ['Auth', 'Course', 'Quiz', 'Analytics', 'Plan', 'Room', 'Admin', 'LearningMedia'],
   endpoints: (build) => ({
-    register: build.mutation<AuthSession, { name: string; email: string; password: string }>({ query: (body) => ({ url: 'auth/register', method: 'POST', body }) }),
+    register: build.mutation<AuthSession, { name: string; email: string; password: string; role: 'STUDENT' | 'TEACHER' }>({ query: (body) => ({ url: 'auth/register', method: 'POST', body }) }),
     login: build.mutation<AuthSession, { email: string; password: string }>({ query: (body) => ({ url: 'auth/login', method: 'POST', body }) }),
     refresh: build.mutation<AuthSession, void>({ query: () => ({ url: 'auth/refresh', method: 'POST' }), invalidatesTags: ['Auth'] }),
     logout: build.mutation<{ success: boolean }, void>({ query: () => ({ url: 'auth/logout', method: 'POST' }), invalidatesTags: ['Auth'] }),
     me: build.query<User, void>({ query: () => 'auth/me', providesTags: ['Auth'] }),
+    profile: build.query<User & { createdAt: string }, void>({ query: () => 'profile/me', providesTags: ['Auth'] }),
+    updateProfile: build.mutation<User & { createdAt: string }, { name: string; email: string }>({ query: (body) => ({ url: 'profile/me', method: 'PATCH', body }), invalidatesTags: ['Auth'] }),
+    uploadProfileAvatar: build.mutation<User & { createdAt: string }, FormData>({ query: (body) => ({ url: 'profile/avatar', method: 'POST', body }), invalidatesTags: ['Auth'] }),
     publicCourses: build.query<PublicCourse[], void>({ query: () => 'public/courses' }),
     courses: build.query<PageResult<Course>, { page?: number; limit?: number; q?: string; sort?: string }>({ query: (params) => ({ url: 'courses', params }), providesTags: ['Course'] }),
     course: build.query<CourseDetail, string>({ query: (id) => `courses/${id}`, providesTags: (_r, _e, id) => [{ type: 'Course', id }] }),
@@ -98,7 +101,7 @@ export const api = createApi({
 });
 
 export const {
-  useRegisterMutation, useLoginMutation, useRefreshMutation, useLogoutMutation, useMeQuery, usePublicCoursesQuery,
+  useRegisterMutation, useLoginMutation, useRefreshMutation, useLogoutMutation, useMeQuery, useProfileQuery, useUpdateProfileMutation, useUploadProfileAvatarMutation, usePublicCoursesQuery,
   useCoursesQuery, useCourseQuery, useLessonQuery, useEnrollMutation, useCreateCourseMutation, useUpdateCourseMutation, useArchiveCourseMutation, useGenerateCourseMutation, useCreateTopicMutation, useUpdateTopicMutation, useDeleteTopicMutation, useCreateLessonMutation, useUpdateLessonMutation, useArchiveLessonMutation, useCreateQuestionMutation, useQuestionsQuery, useUpdateQuestionMutation, useArchiveQuestionMutation, useApproveQuestionMutation, useCreateQuizMutation, useUpdateQuizMutation, useArchiveQuizMutation, useRestoreQuizMutation, usePublishQuizMutation,
   useQuizQuery, useStartAttemptMutation, useSubmitAttemptMutation, useResultQuery, useAnalyticsQuery, useMasteryQuery, useGeneratePlanMutation, useCurrentPlanQuery, useUpdatePlanItemMutation, useUpdatePreferencesMutation, useCourseAnalyticsQuery,
   useRoomsQuery, useRoomQuery, useRoomMessagesQuery, useCreateRoomMutation, useUpdateRoomMutation, useDeleteRoomMutation, useJoinRoomMutation, useLeaveRoomMutation, useRoomEventsQuery, useExplanationMutation, useTutorChatMutation, useQuizAnswerExplanationsMutation, useTeachBackMutation, useCreateLearningMediaMutation, useLearningMediaQuery, useLearningMediaProjectQuery, useQuestionDraftsMutation,

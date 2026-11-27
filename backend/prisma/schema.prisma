@@ -69,6 +69,7 @@ model User {
   name           String
   email          String           @unique
   passwordHash   String
+  avatarUrl      String?
   role           Role             @default(STUDENT)
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt

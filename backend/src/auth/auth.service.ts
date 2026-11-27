@@ -18,9 +18,12 @@ export class AuthService {
     const email = input.email.trim().toLowerCase();
     const passwordHash = await bcrypt.hash(input.password, 12);
     try {
+      const shared = { name: input.name.trim(), email, passwordHash };
       return await this.prisma.user.create({
-        data: { name: input.name.trim(), email, passwordHash, role: 'STUDENT', studentProfile: { create: {} } },
-        select: { id: true, name: true, email: true, role: true },
+        data: input.role === 'TEACHER'
+          ? { ...shared, role: 'TEACHER', teacherProfile: { create: {} } }
+          : { ...shared, role: 'STUDENT', studentProfile: { create: {} } },
+        select: { id: true, name: true, email: true, role: true, avatarUrl: true },
       });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') throw new ConflictException('An account with this email already exists.');
@@ -31,7 +34,7 @@ export class AuthService {
   async login(emailInput: string, password: string) {
     const user = await this.prisma.user.findUnique({ where: { email: emailInput.trim().toLowerCase() } });
     if (!user || !(await bcrypt.compare(password, user.passwordHash))) throw new UnauthorizedException('Email or password is incorrect.');
-    const authUser: AuthUser = { id: user.id, name: user.name, email: user.email, role: user.role };
+    const authUser: AuthUser = { id: user.id, name: user.name, email: user.email, role: user.role, avatarUrl: user.avatarUrl };
     const accessToken = await this.jwt.signAsync({ sub: user.id, name: user.name, email: user.email, role: user.role }, { secret: accessSecret(), expiresIn: 900 });
     const refreshToken = await this.jwt.signAsync({ sub: user.id, sid: randomUUID() }, { secret: refreshSecret(), expiresIn: 604800 });
     await this.prisma.refreshSession.create({ data: { userId: user.id, tokenHash: hashToken(refreshToken), expiresAt: new Date(Date.now() + 7 * 86400000) } });
@@ -53,7 +56,7 @@ export class AuthService {
     const accessToken = await this.jwt.signAsync({ sub: user.id, name: user.name, email: user.email, role: user.role }, { secret: accessSecret(), expiresIn: 900 });
     const refreshToken = await this.jwt.signAsync({ sub: user.id, sid: randomUUID() }, { secret: refreshSecret(), expiresIn: 604800 });
     await this.prisma.refreshSession.create({ data: { userId: user.id, tokenHash: hashToken(refreshToken), expiresAt: new Date(Date.now() + 7 * 86400000) } });
-    return { user: { id: user.id, name: user.name, email: user.email, role: user.role }, accessToken, refreshToken };
+    return { user: { id: user.id, name: user.name, email: user.email, role: user.role, avatarUrl: user.avatarUrl }, accessToken, refreshToken };
   }
 
   async logout(token?: string) {

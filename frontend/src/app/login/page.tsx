@@ -77,11 +77,14 @@ export default function LoginPage() {
           </Button>
 
           <p className="mt-5 text-center text-xs text-muted-foreground">
-            New to EduPilot? <Link className="auth-link" href="/register">Create an account</Link>
+            Are you a student? <Link className="auth-link" href="/register">Create an account</Link>
+          </p>
+          <p className="mt-2 text-center text-xs text-muted-foreground">
+            Teaching with us? <Link className="auth-link" href="/register?role=TEACHER">Join as a teacher</Link>
           </p>
           <Separator />
           <p className="text-center text-[11px] text-muted-foreground">
-            For a local demo, run the seed command and use the password printed in your terminal.
+            For a local demo, use the account password configured in your `.env` file.
           </p>
         </form>
       </section>

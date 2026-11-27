@@ -5,7 +5,7 @@ import { Request } from 'express';
 import { PrismaService } from '../prisma/prisma.service';
 
 export type AppRole = 'STUDENT' | 'TEACHER' | 'ADMIN';
-export type AuthUser = { id: string; email: string; name: string; role: AppRole };
+export type AuthUser = { id: string; email: string; name: string; role: AppRole; avatarUrl: string | null };
 type AuthRequest = Request & { user?: AuthUser };
 
 export const CurrentUser = createParamDecorator((_data: unknown, context: ExecutionContext): AuthUser => {
@@ -24,7 +24,7 @@ export class JwtAuthGuard implements CanActivate {
     if (!header?.startsWith('Bearer ')) throw new UnauthorizedException('Sign in to continue.');
     try {
       const payload = await this.jwt.verifyAsync<{ sub: string }>(header.slice(7));
-      const user = await this.prisma.user.findUnique({ where: { id: payload.sub }, select: { id: true, email: true, name: true, role: true } });
+      const user = await this.prisma.user.findUnique({ where: { id: payload.sub }, select: { id: true, email: true, name: true, role: true, avatarUrl: true } });
       if (!user) throw new UnauthorizedException('Your account is unavailable.');
       request.user = user;
       return true;

@@ -14,7 +14,7 @@ export class AdminService {
     };
     const [total, data] = await this.prisma.$transaction([
       this.prisma.user.count({ where }),
-      this.prisma.user.findMany({ where, select: { id: true, name: true, email: true, role: true, createdAt: true, updatedAt: true }, orderBy: { createdAt: 'desc' }, skip: (query.page - 1) * query.limit, take: query.limit }),
+      this.prisma.user.findMany({ where, select: { id: true, name: true, email: true, role: true, avatarUrl: true, createdAt: true, updatedAt: true }, orderBy: { createdAt: 'desc' }, skip: (query.page - 1) * query.limit, take: query.limit }),
     ]);
     return { data, page: query.page, limit: query.limit, total, pages: Math.ceil(total / query.limit) };
   }
@@ -24,7 +24,7 @@ export class AdminService {
     const target = await this.prisma.user.findUnique({ where: { id: userId }, select: { id: true, role: true } });
     if (!target) throw new NotFoundException('User not found.');
     return this.prisma.$transaction(async (tx) => {
-      const user = await tx.user.update({ where: { id: userId }, data: { role }, select: { id: true, name: true, email: true, role: true } });
+      const user = await tx.user.update({ where: { id: userId }, data: { role }, select: { id: true, name: true, email: true, role: true, avatarUrl: true } });
       if (role === 'TEACHER') await tx.teacherProfile.upsert({ where: { userId }, create: { userId }, update: {} });
       if (role === 'STUDENT') await tx.studentProfile.upsert({ where: { userId }, create: { userId }, update: {} });
       await tx.auditLog.create({ data: { actorId: actor.id, action: 'user.role_changed', resourceType: 'User', resourceId: userId, metadata: { previousRole: target.role, nextRole: role } } });
