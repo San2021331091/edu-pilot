@@ -22,6 +22,123 @@ EduPilot is an adaptive learning platform for students and teachers. Students ca
 | Forms and validation | React Hook Form, Zod, class-validator |
 | Visualization | Recharts |
 
+## Screenshots
+
+Click any thumbnail to view it at full size.
+
+<table width="100%">
+  <tr>
+    <td width="50%" align="center">
+      <a href="screenshots/Screenshot%202026-11-28%20003315.png"><img src="screenshots/Screenshot%202026-11-28%20003315.png" width="100%" alt="AI-powered tutoring conversation"></a><br>
+      <strong>AI-Powered Tutoring Conversation</strong>
+    </td>
+    <td width="50%" align="center">
+      <a href="screenshots/Screenshot%202026-11-28%20014707.png"><img src="screenshots/Screenshot%202026-11-28%20014707.png" width="100%" alt="Featured courses on the EduPilot homepage"></a><br>
+      <strong>Featured Courses on the EduPilot Homepage</strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="screenshots/Screenshot%202026-11-28%20015426.png"><img src="screenshots/Screenshot%202026-11-28%20015426.png" width="100%" alt="Personalized learning hero carousel"></a><br>
+      <strong>Personalized Learning Hero Carousel</strong>
+    </td>
+    <td width="50%" align="center">
+      <a href="screenshots/Screenshot%202026-11-28%20015443.png"><img src="screenshots/Screenshot%202026-11-28%20015443.png" width="100%" alt="Course discovery and catalog"></a><br>
+      <strong>Course Discovery and Catalog</strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="screenshots/Screenshot%202026-11-28%20015510.png"><img src="screenshots/Screenshot%202026-11-28%20015510.png" width="100%" alt="Three-step learning journey and learner benefits"></a><br>
+      <strong>Three-Step Learning Journey</strong>
+    </td>
+    <td width="50%" align="center">
+      <a href="screenshots/Screenshot%202026-11-28%20015529.png"><img src="screenshots/Screenshot%202026-11-28%20015529.png" width="100%" alt="Homepage call to action and footer"></a><br>
+      <strong>Homepage Call to Action and Footer</strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="screenshots/Screenshot%202026-11-28%20015548.png"><img src="screenshots/Screenshot%202026-11-28%20015548.png" width="100%" alt="Secure account sign-in experience"></a><br>
+      <strong>Secure Sign-In Experience</strong>
+    </td>
+    <td width="50%" align="center">
+      <a href="screenshots/screenshot-2026-11-28-015610.png"><img src="screenshots/screenshot-2026-11-28-015610.png" width="100%" alt="Student and teacher registration form"></a><br>
+      <strong>Student and Teacher Registration</strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="screenshots/screenshot-2026-11-28-015824.png"><img src="screenshots/screenshot-2026-11-28-015824.png" width="100%" alt="Student dashboard with goals and recommended activities"></a><br>
+      <strong>Personalized Student Dashboard</strong>
+    </td>
+    <td width="50%" align="center">
+      <a href="screenshots/screenshot-2026-11-28-015839.png"><img src="screenshots/screenshot-2026-11-28-015839.png" width="100%" alt="AI tutor chat workspace"></a><br>
+      <strong>AI Tutor Chat Workspace</strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="screenshots/screenshot-2026-11-28-015927.png"><img src="screenshots/screenshot-2026-11-28-015927.png" width="100%" alt="Live voice tutor with animated avatar"></a><br>
+      <strong>Live Voice Tutor and Animated Avatar</strong>
+    </td>
+    <td width="50%" align="center">
+      <a href="screenshots/screenshot-2026-11-28-015954.png"><img src="screenshots/screenshot-2026-11-28-015954.png" width="100%" alt="Learning progress analytics and mastery charts"></a><br>
+      <strong>Learning Progress and Mastery Analytics</strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="screenshots/screenshot-2026-11-28-020016.png"><img src="screenshots/screenshot-2026-11-28-020016.png" width="100%" alt="Collaborative study rooms and shared learning workspace"></a><br>
+      <strong>Collaborative Study Rooms</strong>
+    </td>
+    <td width="50%" align="center">
+      <a href="screenshots/screenshot-2026-11-28-020038.png"><img src="screenshots/screenshot-2026-11-28-020038.png" width="100%" alt="Student profile details and account settings"></a><br>
+      <strong>Student Profile Management</strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="screenshots/screenshot-2026-11-28-020148.png"><img src="screenshots/screenshot-2026-11-28-020148.png" width="100%" alt="Teacher course library with published and draft courses"></a><br>
+      <strong>Teacher Course Library</strong>
+    </td>
+    <td width="50%" align="center">
+      <a href="screenshots/screenshot-2026-11-28-020206.png"><img src="screenshots/screenshot-2026-11-28-020206.png" width="100%" alt="AI-assisted course authoring and outline form"></a><br>
+      <strong>AI-Assisted Course Authoring</strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="screenshots/screenshot-2026-11-28-020228.png"><img src="screenshots/screenshot-2026-11-28-020228.png" width="100%" alt="Lesson media generation studio"></a><br>
+      <strong>Lesson Media Generation Studio</strong>
+    </td>
+    <td width="50%" align="center">
+      <a href="screenshots/screenshot-2026-11-28-020317.png"><img src="screenshots/screenshot-2026-11-28-020317.png" width="100%" alt="Teacher question bank and question review workflow"></a><br>
+      <strong>Question Bank and Review Workflow</strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="screenshots/screenshot-2026-11-28-020356.png"><img src="screenshots/screenshot-2026-11-28-020356.png" width="100%" alt="Teacher profile information and account settings"></a><br>
+      <strong>Teacher Profile Management</strong>
+    </td>
+    <td width="50%" align="center">
+      <a href="screenshots/screenshot-2026-11-28-020428.png"><img src="screenshots/screenshot-2026-11-28-020428.png" width="100%" alt="Administrator dashboard with platform activity metrics"></a><br>
+      <strong>Administrator Dashboard and Platform Metrics</strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="screenshots/screenshot-2026-11-28-020442.png"><img src="screenshots/screenshot-2026-11-28-020442.png" width="100%" alt="Administrator user management and role assignment"></a><br>
+      <strong>User and Role Management</strong>
+    </td>
+    <td width="50%" align="center">
+      <a href="screenshots/screenshot-2026-11-28-020455.png"><img src="screenshots/screenshot-2026-11-28-020455.png" width="100%" alt="Administrative audit log of platform activity"></a><br>
+      <strong>Administrative Audit Log</strong>
+    </td>
+  </tr>
+</table>
+
 ## Requirements
 
 - Node.js 20.9 or newer
