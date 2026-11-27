@@ -40,8 +40,8 @@ export class CourseImagesService {
       ].join(' '),
       [
         'Create a photorealistic hero photograph for the same warm, modern education brand.',
-        'Show a smiling young South Asian adult woman student with long dark hair and a vivid orange hoodie, writing in an open notebook beside her silver laptop at a bright study desk.',
-        'She glances toward the camera with a confident, curious expression; include a few colorful books and a glass of water, with soft morning light through a window.',
+        'Show a smiling young South Asian adult man student with short dark hair and a vivid orange hoodie, writing in an open notebook beside his silver laptop at a bright study desk.',
+        'He glances toward the camera with a confident, curious expression; include a few colorful books and a glass of water, with soft morning light through a window.',
         'Use creamy whites, warm amber, and orange accents with premium editorial campaign photography.',
         'Wide composition with the student and laptop on the right half and a softly lit, uncluttered left edge for a clean blend into the page.',
         'Natural face, skin, and hands. No text, letters, logos, watermarks, illustration, or cartoon styling.',
@@ -56,8 +56,8 @@ export class CourseImagesService {
       ].join(' '),
       [
         'Create a photorealistic hero photograph for the same warm, modern education brand.',
-        'Show a focused young South Asian adult woman student with long dark hair and a vivid orange hoodie, wearing simple headphones while learning at her laptop.',
-        'Place an open notebook and a few bright study books on the desk; she smiles as if she has just understood a challenging idea.',
+        'Show a focused young South Asian adult man student with short dark hair and a vivid orange hoodie, wearing simple headphones while learning at his laptop.',
+        'Place an open notebook and a few bright study books on the desk; he smiles as if he has just understood a challenging idea.',
         'Use bright window light, creamy whites, warm amber, and orange accents with premium editorial campaign photography.',
         'Wide composition with the student and laptop on the right half and a softly lit, uncluttered left edge for a clean blend into the page.',
         'Natural face, skin, and hands. No text, letters, logos, watermarks, illustration, or cartoon styling.',

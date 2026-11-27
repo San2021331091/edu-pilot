@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
@@ -12,13 +12,10 @@ import {
   BrainCircuit,
   Calculator,
   ChartNoAxesCombined,
-  ChevronLeft,
-  ChevronRight,
   Clock3,
   Code2,
   GraduationCap,
   Languages,
-  Lightbulb,
   Menu,
   MessageCircle,
   Search,
@@ -34,6 +31,7 @@ import { useAppSelector } from '@/store/hooks';
 import { homeForRole } from '@/lib/utils';
 import { API_BASE_URL } from '@/lib/api-base';
 import { PublicCourse } from '@/types';
+import { motion, useReducedMotion } from 'framer-motion';
 
 const navigation = [
   { label: 'Home', href: '#top' },
@@ -122,51 +120,153 @@ function CourseSkeleton() {
 
 function HeroCarousel() {
   const slides = [
-    { src: '/images/hero-carousel/slide-1.jpg' },
-    { src: '/images/hero-carousel/slide-2.jpg' },
-    { src: '/images/hero-carousel/slide-3.jpg' },
-    { src: '/images/hero-carousel/slide-4.jpg' },
-    { src: '/images/hero-carousel/slide-5.jpg' },
-  ];
+    { src: '/images/hero-carousel/slide-1.jpg', alt: 'A smiling woman studying with her laptop and books.', objectPosition: '54% 24%', kicker: 'AI-POWERED LEARNING PLATFORM', heading: 'Learn smarter,', accent: 'achieve bigger.', description: 'Find your next step and make every study session count.' },
+    { src: '/images/hero-carousel/slide-2.jpg', alt: 'A smiling man in an orange hoodie writing beside his laptop.', objectPosition: '58% 24%', kicker: 'BUILD YOUR CONFIDENCE', heading: 'Grow your skills,', accent: 'one lesson at a time.', description: 'Make steady progress with a plan that fits your goals.' },
+    { src: '/images/hero-carousel/slide-3.jpg', alt: 'A woman learning with her laptop in a bright library.', objectPosition: '68% 22%', kicker: 'STAY CURIOUS', heading: 'Explore new ideas,', accent: 'at your own pace.', description: 'Choose a subject that makes you want to keep learning.' },
+    { src: '/images/hero-carousel/slide-4.jpg', alt: 'A smiling man wearing headphones while studying at his laptop.', objectPosition: '55% 22%', kicker: 'YOUR GOALS, YOUR PLAN', heading: 'Turn big goals,', accent: 'into daily progress.', description: 'Focus on the next useful step, one session at a time.' },
+    { src: '/images/hero-carousel/slide-5.jpg', alt: 'A woman sketching an idea beside her laptop and books.', objectPosition: '54% 22%', kicker: 'LEARN TOGETHER', heading: 'Keep moving,', accent: 'grow together.', description: 'Learn alongside classmates and supportive teachers.' },
+  ] as const;
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [dragOffset, setDragOffset] = useState(0);
+  const dragStartRef = useRef<{ x: number; y: number; pointerId: number } | null>(null);
+  const draggingRef = useRef(false);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || dragging || prefersReducedMotion) return;
     const timer = window.setInterval(() => setActiveIndex((index) => (index + 1) % slides.length), 7500);
     return () => window.clearInterval(timer);
-  }, [paused, slides.length]);
+  }, [dragging, paused, prefersReducedMotion, slides.length]);
 
   const move = (direction: -1 | 1) => setActiveIndex((index) => (index + direction + slides.length) % slides.length);
 
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
+    if (event.target instanceof Element && event.target.closest('a, button')) return;
+    dragStartRef.current = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+    draggingRef.current = false;
+  };
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const start = dragStartRef.current;
+    if (!start || start.pointerId !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (!draggingRef.current) {
+      if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 10) {
+        dragStartRef.current = null;
+        return;
+      }
+      if (Math.abs(dx) > 8) {
+        draggingRef.current = true;
+        setDragging(true);
+        try { event.currentTarget.setPointerCapture(event.pointerId); } catch {}
+        setDragOffset(dx);
+      }
+      return;
+    }
+    setDragOffset(dx);
+  };
+
+  const endDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    const start = dragStartRef.current;
+    if (!start || start.pointerId !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if ((draggingRef.current || Math.abs(dx) > Math.abs(dy)) && Math.abs(dx) > 42) {
+      move(dx > 0 ? -1 : 1);
+    }
+    dragStartRef.current = null;
+    draggingRef.current = false;
+    setDragging(false);
+    setDragOffset(0);
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); }
+    else if (event.key === 'ArrowRight') { event.preventDefault(); move(1); }
+  };
+
   return <div
-    className="landing-hero-visual"
+    className="landing-hero-carousel"
     role="region"
     aria-roledescription="carousel"
     aria-label="Student learning banners"
+    tabIndex={0}
+    onKeyDown={handleKeyDown}
     onMouseEnter={() => setPaused(true)}
     onMouseLeave={() => setPaused(false)}
     onFocus={() => setPaused(true)}
     onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false); }}
   >
-    <div className="landing-visual-glow" aria-hidden="true" />
-    <div className="landing-hero-slide-stack" aria-live="off">
-      {slides.map((slide, index) => <img
-        key={slide.src}
-        className={`landing-hero-person${index === activeIndex ? ' is-active' : ''}`}
-        src={slide.src}
-        alt=""
-        aria-hidden="true"
-        loading="eager"
-        fetchPriority={index === activeIndex ? 'high' : 'auto'}
-        decoding="async"
-      />)}
+    <div
+      className={`landing-hero-track-viewport${dragging ? ' is-dragging' : ''}`}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+    >
+      <div
+        className="landing-hero-track"
+        style={{
+          transform: `translate3d(calc(-${(activeIndex * 100) / slides.length}% + ${dragOffset}px), 0, 0)`,
+          transition: dragging ? 'none' : undefined,
+        }}
+      >
+        {slides.map((slide, index) => {
+          const isActive = index === activeIndex;
+          return <article key={slide.src} className="landing-hero-slide" role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${slides.length}`} aria-hidden={!isActive}>
+            <div className="landing-hero-slide-copy">
+              <motion.div
+                className="landing-hero-slide-copy-content"
+                initial={false}
+                animate={{ opacity: isActive ? 1 : 0.25 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.3, ease: 'easeOut' }}
+              >
+                <span className="landing-pill"><Sparkles size={14} fill="currentColor" /> {slide.kicker}</span>
+                <motion.h1
+                  initial={false}
+                  animate={{ opacity: isActive ? 1 : 0, y: isActive || prefersReducedMotion ? 0 : 18 }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.45, delay: isActive && !prefersReducedMotion ? 0.06 : 0, ease: [0.22, 0.61, 0.36, 1] }}
+                >{slide.heading}<br /><motion.span
+                  initial={false}
+                  animate={{ opacity: isActive ? 1 : 0, y: isActive || prefersReducedMotion ? 0 : 12 }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.4, delay: isActive && !prefersReducedMotion ? 0.14 : 0, ease: [0.22, 0.61, 0.36, 1] }}
+                >{slide.accent}</motion.span></motion.h1>
+                <motion.p
+                  initial={false}
+                  animate={{ opacity: isActive ? 1 : 0, y: isActive || prefersReducedMotion ? 0 : 10 }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.36, delay: isActive && !prefersReducedMotion ? 0.18 : 0, ease: 'easeOut' }}
+                >{slide.description}</motion.p>
+                <motion.div
+                  className="landing-hero-actions"
+                  initial={false}
+                  animate={{ opacity: isActive ? 1 : 0, y: isActive || prefersReducedMotion ? 0 : 10 }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.36, delay: isActive && !prefersReducedMotion ? 0.22 : 0, ease: 'easeOut' }}
+                >
+                  <Link className="landing-button" href="/register" tabIndex={isActive ? undefined : -1}>Start learning <ArrowRight size={17} /></Link>
+                  <a className="landing-button landing-button-outline" href="#how-it-works" tabIndex={isActive ? undefined : -1}><span className="landing-play"><ArrowRight size={13} /></span> See how it works</a>
+                </motion.div>
+              </motion.div>
+            </div>
+            <div className="landing-hero-slide-media">
+              <img
+                src={slide.src}
+                alt={slide.alt}
+                style={{ objectPosition: slide.objectPosition }}
+                draggable={false}
+                loading="eager"
+                fetchPriority={isActive ? 'high' : 'auto'}
+                decoding="async"
+              />
+            </div>
+          </article>;
+        })}
+      </div>
     </div>
-    <div className="landing-visual-spark landing-visual-spark-one" aria-hidden="true"><Sparkles size={25} /></div>
-    <div className="landing-visual-spark landing-visual-spark-two" aria-hidden="true"><Lightbulb size={24} /></div>
-    <div className="landing-carousel-controls" aria-label="Banner controls">
-      <button type="button" className="landing-carousel-arrow" aria-label="Previous banner" onClick={() => move(-1)}><ChevronLeft size={16} /></button>
-      <span className="landing-carousel-position">0{activeIndex + 1}<i />0{slides.length}</span>
+    <div className="landing-carousel-nav" role="group" aria-label="Banner controls">
       <div className="landing-carousel-dots">
         {slides.map((slide, index) => <button
           key={slide.src}
@@ -177,7 +277,6 @@ function HeroCarousel() {
           onClick={() => setActiveIndex(index)}
         />)}
       </div>
-      <button type="button" className="landing-carousel-arrow" aria-label="Next banner" onClick={() => move(1)}><ChevronRight size={16} /></button>
     </div>
   </div>;
 }
@@ -236,20 +335,7 @@ export default function HomePage() {
 
     <main>
     <section className="landing-hero">
-      <div className="landing-hero-inner">
-        <div className="landing-hero-copy">
-          <span className="landing-pill"><Sparkles size={14} fill="currentColor" /> AI-powered learning platform</span>
-          <h1>Learn smarter,<br /><span>achieve bigger.</span></h1>
-          <p>Find your next step, focus on what matters, and make every study session count. EduPilot shapes a learning plan around you.</p>
-          <div className="landing-hero-actions">
-            <Link className="landing-button" href="/register">Start learning <ArrowRight size={17} /></Link>
-            <a className="landing-button landing-button-outline" href="#how-it-works"><span className="landing-play"><ArrowRight size={13} /></span> See how it works</a>
-          </div>
-          <div className="landing-hero-note"><span className="landing-avatars" aria-hidden="true"><i><GraduationCap size={14} /></i><i><BookOpen size={14} /></i><i><BrainCircuit size={14} /></i></span><span>Study at your pace. Grow with every step.</span></div>
-        </div>
-
-        <HeroCarousel />
-      </div>
+      <HeroCarousel />
     </section>
 
     <section className="landing-feature-strip" aria-label="EduPilot features">
