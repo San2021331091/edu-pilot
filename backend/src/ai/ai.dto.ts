@@ -13,6 +13,20 @@ export class TutorChatDto {
   @IsOptional() @IsArray() @ArrayMaxSize(10) @ValidateNested({ each: true }) @Type(() => TutorHistoryDto) history?: TutorHistoryDto[];
 }
 
+export class VoiceAgentHistoryDto {
+  @IsIn(['user', 'assistant']) role!: 'user' | 'assistant';
+  @IsString() @MinLength(1) @MaxLength(1200) content!: string;
+}
+
+export class VoiceAgentChatDto {
+  @IsString() @MinLength(1) @MaxLength(1200) message!: string;
+  @IsOptional() @IsArray() @ArrayMaxSize(12) @ValidateNested({ each: true }) @Type(() => VoiceAgentHistoryDto) history?: VoiceAgentHistoryDto[];
+}
+
+export class VoiceAgentSpeechDto {
+  @IsString() @MinLength(1) @MaxLength(1200) text!: string;
+}
+
 export class CourseDraftDto {
   @IsString() @MinLength(3) @MaxLength(100) title!: string;
   @IsString() @MinLength(10) @MaxLength(1000) description!: string;

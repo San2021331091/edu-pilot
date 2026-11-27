@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Image, LoaderCircle, Play, Sparkles, Video } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, AudioLines, Image, LoaderCircle, Play, Sparkles, Video } from 'lucide-react';
 import { toast } from 'sonner';
 import { AppShell } from '@/components/navigation/app-shell';
 import { Button, Card, EmptyState, ErrorState, Label, LoadingState, PageHeader, Select, StatusBadge } from '@/components/ui';
@@ -119,6 +120,23 @@ function MediaStudio() {
 
   return (
     <AppShell roles={['STUDENT', 'TEACHER']}>
+      {user?.role === 'STUDENT' && (
+        <Card as="section" className="mb-6 overflow-hidden border-orange-200/80 bg-[radial-gradient(circle_at_85%_10%,rgba(255,237,213,.9),transparent_35%),linear-gradient(125deg,#fff_0%,#fff7ed_58%,#ffedd5_100%)] p-5 sm:p-6">
+          <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
+            <div className="flex items-start gap-4">
+              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/20"><AudioLines size={21} /></span>
+              <div>
+                <p className="m-0 text-[10px] font-bold uppercase tracking-[.16em] text-orange-700">Talk it through</p>
+                <h2 className="mb-1 mt-1 text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl">Meet your live AI learning companion</h2>
+                <p className="m-0 max-w-2xl text-sm leading-relaxed text-slate-600">Ask a question by voice or text, see your words transcribed, and hear a spoken reply from your animated study buddy.</p>
+              </div>
+            </div>
+            <Link href="/ai-studio/live-chat" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 px-5 text-sm font-bold text-white shadow-md shadow-orange-600/20 transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-300">
+              Live Chat With AI <ArrowRight size={17} />
+            </Link>
+          </div>
+        </Card>
+      )}
       <PageHeader eyebrow="EDUPILOT AI · MAGIC HOUR" title="Learning media studio" description="Turn a published EduPilot lesson into a clear visual aid or a short teaching animation." />
       <div className="media-studio-layout">
         <Card as="section" className="card-pad media-studio-form">

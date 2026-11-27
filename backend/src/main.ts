@@ -1,4 +1,7 @@
 import 'reflect-metadata';
+import { config as loadDotenv } from 'dotenv';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -6,6 +9,13 @@ import cookieParser = require('cookie-parser');
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { ApiExceptionFilter } from './common/api-exception.filter';
+
+for (const envPath of [resolve(process.cwd(), '.env'), resolve(process.cwd(), '..', '.env')]) {
+  if (!existsSync(envPath)) continue;
+  const loaded = loadDotenv({ path: envPath });
+  const configuredCartesiaKey = loaded.parsed?.CARTESIA_API_KEY?.trim();
+  if (!process.env.CARTESIA_API_KEY?.trim() && configuredCartesiaKey) process.env.CARTESIA_API_KEY = configuredCartesiaKey;
+}
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
